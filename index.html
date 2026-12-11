@@ -59,7 +59,7 @@ canvas{display:block;width:100%;touch-action:pan-y}
 .chip{height:34px;padding:0 12px;border-radius:999px;background:var(--c1);color:var(--mu);font-size:13px;font-weight:600;white-space:nowrap}
 .chip.on{background:#2a2f37;color:var(--tx)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-select{font:inherit;font-size:14px;font-weight:600;height:44px;border-radius:12px;background:var(--c1);color:var(--tx);border:1px solid #2a2f37;padding:0 10px;width:100%}
+select{font:inherit;font-size:16px;font-weight:600;height:44px;border-radius:12px;background:var(--c1);color:var(--tx);border:1px solid #2a2f37;padding:0 10px;width:100%}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#101317;border-top:1px solid #1d2127;padding-bottom:env(safe-area-inset-bottom);z-index:6}
 .nav .wrap{display:flex}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#8b949e;text-decoration:none;padding:9px 0 10px}
@@ -101,7 +101,7 @@ select{font:inherit;font-size:14px;font-weight:600;height:44px;border-radius:12p
 <main class="wrap" id="app"><div class="empty">Cargando datos…</div></main>
 <nav class="nav"><div class="wrap">
 <a href="#dia" data-v="dia"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Día</a>
-<a href="#tanda" data-v="tanda"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Tanda</a>
+<a href="#tanda" data-v="tanda"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Tandas</a>
 <a href="#vuelta" data-v="vuelta"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>Vuelta</a>
 <a href="#comparar" data-v="comparar"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 4-7 5 5"/><path d="M3 20h18"/></svg>Comparar</a>
 <a href="#archivos" data-v="archivos"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Archivos</a>
@@ -176,14 +176,14 @@ function leerLog(txt, nombre) {
   return S;
 }
 function armarDia(sesiones) {
-  const D = {tandas: sesiones.filter((S) => S.laps.length).sort((a, b) => a.inicio < b.inicio ? -1 : 1)};
+  const D = {tandas: sesiones.filter((S) => S.laps.length).sort((a, b) => (a.inicio + '|' + a.nombre) < (b.inicio + '|' + b.nombre) ? -1 : 1)};
   D.tandas.forEach((S, k) => { S.k = k; S.laps.forEach((V) => { V.tk = k; }); });
   D.laps = D.tandas.flatMap((S) => S.laps);
   D.best = D.laps.reduce((b, V) => (!b || V.t < b.t) ? V : b, null);
   D.bs = [0, 1, 2].map((k) => Math.min(...D.laps.map((V) => V.s[k])));
   D.ideal = D.bs.reduce((a, b) => a + b, 0);
   D.circuito = (D.tandas[0] || {}).circuito || 'Circuito';
-  D.fecha = ((D.tandas[0] || {}).inicio || '').slice(0, 10);
+  D.fecha = ((D.tandas[0] || {}).inicio || '').slice(0, 10).replace(/^(\d{4})-(\d\d)-(\d\d)$/, '$3/$2/$1') || 'Sin fecha (grabado sin hora del GPS)';
   D.sim = [...new Set(D.tandas.filter((S) => S.sim).map((S) => S.sim))];   // avisos de las tandas grabadas con datos de prueba
   tramos(D);
   return D;
@@ -323,10 +323,22 @@ async function leer(ruta) {   // en la pantalla: por su WiFi; en la app: lo guar
 const RUTA_OK = /^\/(log\/[A-Za-z0-9_.-]{1,60}\.csv|satw\/\d{1,2}|sat\/\d{1,2}|pista\/\d{1,2})$/;
 const MIME = {log:'text/csv', satw:'image/jpeg', sat:'application/octet-stream', pista:'application/json'};
 const estadoTxt = () => APP ? `● En este móvil · ${ARCH.length} ${ARCH.length === 1 ? 'tanda' : 'tandas'}` : '● Conectado a la pantalla ZETA · sin internet';
-function agrupar() {
+// Lo que dice el nombre del archivo de la pantalla: «20261211_2257_Albacete.csv» (con la hora del GPS) o «SINFECHA_0003_Albacete.csv»
+// (grabada sin hora del GPS, por ejemplo en casa en modo demo: la pantalla no tiene reloj propio y no se inventa la fecha).
+function infoArch(f) {
+  const b = String(f).replace(/\.csv$/i, '');
+  let m = /^(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)_?(.*)$/.exec(b);
+  if (m) return {dia:m[1] + m[2] + m[3], fecha:`${m[3]}/${m[2]}/${m[1]}`, hora:`${m[4]}:${m[5]}`, circ:m[6].replace(/_/g, ' ').trim() || 'Circuito', n:0};
+  m = /^SINFECHA_(\d+)_?(.*)$/i.exec(b);
+  if (m) return {dia:'', fecha:'', hora:'', circ:m[2].replace(/_/g, ' ').trim() || 'Circuito', n:+m[1]};
+  return {dia:'', fecha:'', hora:'', circ:b, n:0};
+}
+const nomArch = (f) => { const I = infoArch(f); return I.dia ? `${I.circ} · ${I.fecha} · ${I.hora}` : `${I.circ} · sin fecha${I.n ? ` (nº ${I.n})` : ''}`; };
+const fechaCorta = (t) => { const d = new Date(t); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
+function agrupar() {   // un grupo por día y circuito (las tandas sin fecha, juntas al final)
   const porDia = {};
-  for (const a of ARCH) { const d = /^(\d{8})/.exec(a.f); const k = d ? d[1] : 'sin fecha'; (porDia[k] = porDia[k] || []).push(a); }
-  DIAS = Object.keys(porDia).sort().reverse().map((k) => ({k, files:porDia[k]}));
+  for (const a of ARCH) { const I = infoArch(a.f), k = (I.dia || '0') + '|' + I.circ; (porDia[k] = porDia[k] || []).push(a); }
+  DIAS = Object.keys(porDia).sort().reverse().map((k) => { const I = infoArch(porDia[k][0].f); return {k, files:porDia[k].sort((a, b) => a.f.localeCompare(b.f)), nom:(I.dia ? I.fecha : 'Sin fecha') + ' · ' + I.circ}; });
 }
 function partesDe(buf, nombre) {   // un .zeta ("ZETA-TANDAS 1", línea JSON con las partes y detrás sus bytes) o un .csv de la pantalla
   const u = new Uint8Array(buf), td = new TextDecoder(), M = 'ZETA-TANDAS 1\n';
@@ -348,7 +360,7 @@ function partesDe(buf, nombre) {   // un .zeta ("ZETA-TANDAS 1", línea JSON con
 async function importar(lista) {   // lo elegido con «Abrir tanda» (o lo que manda la pantalla)
   let nT = 0; const mal = [];
   for (const it of lista) {
-    try { const P = partesDe(it.buf, it.nombre); await bd('readwrite', (s) => { for (const [r, e] of P) s.put(e, r); }); nT += P.filter(([r]) => r.startsWith('/log/')).length; }
+    try { const P = partesDe(it.buf, it.nombre), ahora = Date.now(); await bd('readwrite', (s) => { for (const [r, e] of P) { if (r.startsWith('/log/')) e.d = ahora; s.put(e, r); } }); nT += P.filter(([r]) => r.startsWith('/log/')).length; }
     catch (e) { mal.push(it.nombre + ': ' + e); }
   }
   if (nT && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // que el móvil no lo borre para hacer sitio
@@ -364,7 +376,7 @@ function aviso(txt, mal) {   // aviso abajo, encima de la barra; se quita solo o
 }
 async function listaApp() {
   const L = [];
-  for (const r of await bdClaves()) if (String(r).startsWith('/log/')) { const e = await bdLeer(r); L.push({f:r.slice(5), size:e ? e.n || e.b.byteLength : 0}); }
+  for (const r of await bdClaves()) if (String(r).startsWith('/log/')) { const e = await bdLeer(r); L.push({f:r.slice(5), size:e ? e.n || e.b.byteLength : 0, d:e && e.d}); }
   return L;
 }
 async function appCargar() {
@@ -397,9 +409,9 @@ function verEjemplo() {
 }
 async function vArchivosApp() {
   let L = []; try { L = await listaApp(); } catch (e) {}
-  L.sort((a, b) => b.f.localeCompare(a.f));
+  L.sort((a, b) => (infoArch(b.f).dia || '0').localeCompare(infoArch(a.f).dia || '0') || b.f.localeCompare(a.f));
   let h = `<h1>Tandas en este móvil</h1>${instalarHTML()}${DEMO ? '<div class="card warn" style="margin-top:10px;font-size:13px">Estás viendo el EJEMPLO (datos inventados). Abre una tanda para ver las tuyas.</div>' : ''}${botonesApp()}<div class="card" style="margin-top:12px;padding:6px 0">`;
-  h += L.length ? L.map((a) => `<div class="row" style="padding:8px 10px 8px 14px;border-top:1px solid #20242b;gap:6px"><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(a.f)}</div><div class="mu" style="font-size:12px">${(a.size / 1024).toFixed(0)} KB</div></div><button class="btn out" style="padding:0 10px" data-csv="${esc(a.f)}">CSV</button><button class="btn out" style="padding:0 10px" data-gpx="${esc(a.f)}">GPX</button><button class="btn out" style="padding:0 12px" data-borra="${esc(a.f)}" aria-label="Borrar">✕</button></div>`).join('') : '<div class="mu" style="padding:12px 14px">Todavía no hay tandas guardadas.</div>';
+  h += L.length ? L.map((a) => `<div class="row" style="padding:8px 10px 8px 14px;border-top:1px solid #20242b;gap:6px"><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(nomArch(a.f))}</div><div class="mu" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${esc(a.f)} · ${(a.size / 1024).toFixed(0)} KB${a.d ? ' · bajada el ' + fechaCorta(a.d) : ''}</div></div><button class="btn out" style="padding:0 10px" data-csv="${esc(a.f)}">CSV</button><button class="btn out" style="padding:0 10px" data-gpx="${esc(a.f)}">GPX</button><button class="btn out" style="padding:0 12px" data-borra="${esc(a.f)}" aria-label="Borrar">✕</button></div>`).join('') : '<div class="mu" style="padding:12px 14px">Todavía no hay tandas guardadas.</div>';
   h += `</div><button class="btn" id="copia" style="width:100%;margin-top:12px">Copia de seguridad</button><div class="mu" style="font-size:12px;margin-top:6px;line-height:1.4">La copia es un archivo .zeta con todas las tandas y fotos. Guárdala en Archivos o en el PC. Para recuperarla: <b>Abrir tanda</b> y elígela.<br>GPX: solo posiciones y hora, para otros programas. CSV: todo, para Excel.</div>` + LIC_LINK;
   $('#app').innerHTML = h; enganchar();
   $('#copia').onclick = copia;
@@ -509,7 +521,7 @@ function vDia() {
   const D = DIA, B = D.best, tot = D.laps.reduce((a, V) => a + V.t, 0), vmax = Math.max(...D.laps.map((V) => V.vmax));
   const av = D.laps.reduce((a, V) => a + V.avisos, 0);
   let h = `<h1>${esc(D.circuito)}</h1><div class="mu" style="font-size:13px">${esc(D.fecha)} · ${D.tandas.length} tandas · ${D.laps.length} vueltas · ${Math.round(tot / 60)} min en pista</div>`;
-  if (!DEMO && DIAS.length > 1) h += `<div style="margin-top:10px"><select id="selDia">${DIAS.map((d, i) => `<option value="${i}" ${i === D.i ? 'selected' : ''}>${d.k.replace(/^(\d{4})(\d\d)(\d\d)$/, '$3/$2/$1')} · ${d.files.length} tandas</option>`).join('')}</select></div>`;
+  if (!DEMO && DIAS.length > 1) h += `<div style="margin-top:10px"><select id="selDia">${DIAS.map((d, i) => `<option value="${i}" ${i === D.i ? 'selected' : ''}>${esc(d.nom)} · ${d.files.length} ${d.files.length === 1 ? 'tanda' : 'tandas'}</option>`).join('')}</select></div>`;
   h += `<a class="card" href="#vuelta/${B.tk}/${B.n}" style="display:block;margin-top:12px;color:inherit;text-decoration:none">
     <div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em">MEJOR VUELTA DEL DÍA · TANDA ${B.tk + 1} · V${B.n}</div>
     <div class="row" style="margin-top:4px"><div class="big n">${fmtV(B.t)}</div><div class="sp"></div><canvas id="mini" style="width:110px;height:80px"></canvas></div>
@@ -557,9 +569,25 @@ function vDia() {
   D.tandas.forEach((S, k) => mapa($('#tm' + k), S.best, {mini:true, gris:true}));
   progreso($('#prog'));
 }
+// Desplegable con TODAS las tandas guardadas (de todos los días y circuitos): eliges una y entras en ella
+function selTandas() {
+  // cada opción dice de qué día es, para que se entienda también con el desplegable cerrado
+  const dCorto = (f) => { const I = infoArch(f); return I.dia ? I.fecha.slice(0, 5) : 'Sin fecha'; };
+  const cur = DIA.tandas[st.t], txt = (S, k) => { const I = infoArch(S.nombre), hh = hora(S.inicio);
+    return `${DEMO ? '' : dCorto(S.nombre) + ' · '}Tanda ${k + 1}${hh ? ' · ' + hh : (I.n ? ' · nº ' + I.n : '')} · ${S.laps.length} ${S.laps.length === 1 ? 'vuelta' : 'vueltas'}`; };
+  if (DEMO || !DIAS.length) return `<select id="selT">${DIA.tandas.map((S, k) => `<option value="-1|${k}" ${S === cur ? 'selected' : ''}>${txt(S, k)}</option>`).join('')}</select>`;
+  let h = '<select id="selT">';
+  DIAS.forEach((d, i) => {
+    h += `<optgroup label="${esc(d.nom)}">`;
+    if (DIA.i === i) DIA.tandas.forEach((S, k) => { h += `<option value="${i}|${esc(S.nombre)}" ${S === cur ? 'selected' : ''}>${txt(S, k)}</option>`; });
+    else d.files.forEach((a, j) => { const I = infoArch(a.f); h += `<option value="${i}|${esc(a.f)}">${dCorto(a.f)} · Tanda ${j + 1}${I.hora ? ' · ' + I.hora : (I.n ? ` · nº ${I.n}` : '')}</option>`; });
+    h += '</optgroup>';
+  });
+  return h + '</select>';
+}
 function vTanda() {
   const S = DIA.tandas[st.t], B = S.best;
-  let h = `<div class="seg" style="margin-top:12px">${DIA.tandas.map((x, k) => `<button class="${k === st.t ? 'on' : ''}" data-t="${k}">Tanda ${k + 1}</button>`).join('')}</div>`;
+  let h = `<div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em;margin:14px 2px 6px">ELIGE LA TANDA (${DEMO || !DIAS.length ? DIA.tandas.length : ARCH.length} GUARDADAS)</div>${selTandas()}`;
   h += `<a class="card" href="#vuelta/${st.t}/${B.n}" style="display:block;margin-top:12px;color:inherit;text-decoration:none">
     <div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em">MEJOR VUELTA · V${B.n} · ${esc(hora(S.inicio))}</div>
     <div class="big n" style="margin-top:4px">${fmtV(B.t)}</div>
@@ -585,7 +613,16 @@ function vTanda() {
   h += `</tbody></table><div class="leg" style="padding:0 12px"><span><i style="background:${COL.pu}"></i>Mejor sector de la tanda</span><span><i style="background:${COL.ye}"></i>+0,5 s o más</span><span><span style="color:#ffb44d">●</span> Vuelta con aviso</span></div></div>`;
   h += `<h2>Sensores por vuelta</h2><div class="mu" style="font-size:12px;margin:-2px 2px 8px">Elige un valor. Un punto naranja en el botón = esa medida dio algún aviso.</div><div class="chips" id="chips"></div><div class="card" id="sens" style="margin-top:8px"></div>`;
   $('#app').innerHTML = h;
-  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { location.hash = '#tanda/' + b.dataset.t; });
+  $('#selT').onchange = async (e) => {
+    const v = e.target.value, p = v.indexOf('|'), i = +v.slice(0, p), f = v.slice(p + 1);
+    let k = +f;
+    if (i >= 0) {
+      if (DIA.i !== i) await abrirDia(i);
+      k = DIA.tandas.findIndex((x) => x.nombre === f);
+      if (k < 0) { aviso('Esa tanda no tiene ninguna vuelta completa.', []); ir(); return; }
+    }
+    if (location.hash === '#tanda/' + k) ir(); else location.hash = '#tanda/' + k;
+  };
   document.querySelectorAll('tr[data-n]').forEach((r) => r.onclick = () => { location.hash = `#vuelta/${st.t}/${r.dataset.n}`; });
   chips($('#chips'), S, () => sensVueltas($('#sens'), S), true);
   sensVueltas($('#sens'), S);
@@ -820,7 +857,7 @@ function vArchivos() {
   if (APP) { vArchivosApp(); return; }
   let h = `<h1>Archivos</h1>${DEMO ? '' : zetaHTML()}<div class="mu" style="font-size:13px">Descarga las tandas en CSV para verlas en el PC (Excel u otros programas).</div><div class="card" style="margin-top:12px;padding:6px 0">`;
   const L = DEMO ? ARCH.map((a) => ({f:a.f, size:a.txt.length})) : ARCH;
-  h += L.map((a) => `<div class="row" style="padding:8px 14px;border-top:1px solid #20242b"><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(a.f)}</div><div class="mu" style="font-size:12px">${(a.size / 1024).toFixed(0)} KB</div></div><a class="btn out" data-f="${esc(a.f)}" ${DEMO ? '' : `href="/log/${encodeURIComponent(a.f)}" download`}>Descargar</a></div>`).join('');
+  h += L.map((a) => `<div class="row" style="padding:8px 14px;border-top:1px solid #20242b"><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(nomArch(a.f))}</div><div class="mu" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${esc(a.f)} · ${(a.size / 1024).toFixed(0)} KB</div></div><a class="btn out" data-f="${esc(a.f)}" ${DEMO ? '' : `href="/log/${encodeURIComponent(a.f)}" download`}>Descargar</a></div>`).join('');
   h += `</div>${DEMO ? '<div class="mu" style="font-size:12px;margin-top:8px">Ejemplo: en la pantalla de verdad este botón baja el CSV de la tarjeta SD.</div>' : ''}` + LIC_LINK;
   $('#app').innerHTML = h;
   if (DEMO) document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { const a = ARCH.find((x) => x.f === b.dataset.f); const u = URL.createObjectURL(new Blob([a.txt], {type:'text/csv'})); const l = document.createElement('a'); l.href = u; l.download = a.f; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
