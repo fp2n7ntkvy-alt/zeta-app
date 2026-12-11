@@ -291,10 +291,11 @@ async function cargar() {
   st.A = DIA.best; st.B = segunda(DIA.best);
   ir();
 }
+const SINV = new Set();   // tandas ya leídas que no tienen ninguna vuelta completa (en la lista salen, pero no se pueden abrir)
 async function abrirDia(i) {
   $('#app').innerHTML = '<div class="empty">Cargando tandas…</div>';
   const ses = [];
-  for (const a of DIAS[i].files) { const r = await leer('/log/' + encodeURIComponent(a.f)); ses.push(leerLog(await r.text(), a.f)); }
+  for (const a of DIAS[i].files) { const r = await leer('/log/' + encodeURIComponent(a.f)); const S = leerLog(await r.text(), a.f); ses.push(S); if (!S.laps.length) SINV.add(a.f); }
   DIA = armarDia(ses); DIA.i = i;
   st.A = DIA.best; st.B = segunda(DIA.best);
 }
@@ -386,7 +387,8 @@ async function appCargar() {
   catch (e) { $('#app').innerHTML = '<div class="empty">Este navegador no deja guardar datos (¿modo privado?).<br>Ábrela normal o instálala.</div>'; return; }
   agrupar(); DEMO = false; DIA = null;
   $('#estado').className = 'pill'; $('#estado').innerHTML = estadoTxt();
-  if (DIAS.length) { await abrirDia(0); st.A = DIA.best; st.B = segunda(DIA.best); }
+  for (let i = 0; i < DIAS.length; i++) { await abrirDia(i); if (DIA.tandas.length) break; }   // el primero con alguna vuelta completa
+  if (DIA && DIA.tandas.length) { st.A = DIA.best; st.B = segunda(DIA.best); }
   ir();
 }
 function instalarHTML() {
@@ -491,7 +493,7 @@ function ir() {
   if (h[3] !== undefined) st.j = +h[3] || 0;
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === (st.vista === 'curva' || st.vista === 'repe' ? 'vuelta' : st.vista)));
   if (st.vista === 'licencias') { vLicencias(); window.scrollTo(0, 0); return; }
-  if (!DIA || !DIA.tandas.length) { $('#app').innerHTML = '<div class="empty">No hay vueltas completas en este día.</div>' + LIC_LINK; return; }
+  if (!DIA || !DIA.tandas.length) { if (st.vista === 'archivos') { vArchivos(); window.scrollTo(0, 0); return; } vVacio(); return; }
   if (st.vista === 'curva' || st.vista === 'repe') { st.vz = {z:1, x:0, y:0}; st.cur = 0.5; }
   const f = {dia:vDia, tanda:vTanda, vuelta:vVuelta, curva:vCurva, comparar:vComparar, archivos:vArchivos, licencias:vLicencias, repe:vRepe}[st.vista] || vDia;
   f(); window.scrollTo(0, 0);
@@ -575,17 +577,40 @@ function vDia() {
 function selTandas() {
   // cada opción dice de qué día es, para que se entienda también con el desplegable cerrado
   const dCorto = (f) => { const I = infoArch(f); return I.dia ? I.fecha.slice(0, 5) : 'Sin fecha'; };
-  const cur = DIA.tandas[st.t], txt = (S, k) => { const I = infoArch(S.nombre), hh = hora(S.inicio);
+  const cur = DIA && DIA.tandas[st.t], txt = (S, k) => { const I = infoArch(S.nombre), hh = hora(S.inicio);
     return `${DEMO ? '' : dCorto(S.nombre) + ' · '}Tanda ${k + 1}${hh ? ' · ' + hh : (I.n ? ' · nº ' + I.n : '')} · ${S.laps.length} ${S.laps.length === 1 ? 'vuelta' : 'vueltas'}`; };
   if (DEMO || !DIAS.length) return `<select id="selT">${DIA.tandas.map((S, k) => `<option value="-1|${k}" ${S === cur ? 'selected' : ''}>${txt(S, k)}</option>`).join('')}</select>`;
-  let h = '<select id="selT">';
+  const sinV = (a) => { const I = infoArch(a.f); return `<option disabled>${dCorto(a.f)}${I.hora ? ' · ' + I.hora : (I.n ? ' · nº ' + I.n : '')} · sin vueltas completas</option>`; };
+  let h = `<select id="selT">${cur ? '' : '<option value="" selected disabled>Elige una tanda…</option>'}`;
   DIAS.forEach((d, i) => {
     h += `<optgroup label="${esc(d.nom)}">`;
-    if (DIA.i === i) DIA.tandas.forEach((S, k) => { h += `<option value="${i}|${esc(S.nombre)}" ${S === cur ? 'selected' : ''}>${txt(S, k)}</option>`; });
-    else d.files.forEach((a, j) => { const I = infoArch(a.f); h += `<option value="${i}|${esc(a.f)}">${dCorto(a.f)} · Tanda ${j + 1}${I.hora ? ' · ' + I.hora : (I.n ? ` · nº ${I.n}` : '')}</option>`; });
+    if (DIA && DIA.i === i) { DIA.tandas.forEach((S, k) => { h += `<option value="${i}|${esc(S.nombre)}" ${S === cur ? 'selected' : ''}>${txt(S, k)}</option>`; }); d.files.filter((a) => SINV.has(a.f)).forEach((a) => { h += sinV(a); }); }
+    else d.files.forEach((a, j) => { const I = infoArch(a.f); h += SINV.has(a.f) ? sinV(a) : `<option value="${i}|${esc(a.f)}">${dCorto(a.f)} · Tanda ${j + 1}${I.hora ? ' · ' + I.hora : (I.n ? ` · nº ${I.n}` : '')}</option>`; });
     h += '</optgroup>';
   });
   return h + '</select>';
+}
+function engancharSelT() {
+  const sel = $('#selT'); if (!sel) return;
+  sel.onchange = async (e) => {
+    const v = e.target.value, p = v.indexOf('|'), i = +v.slice(0, p), f = v.slice(p + 1);
+    let k = +f;
+    if (i >= 0) {
+      const antes = DIA ? DIA.i : -1;
+      if (!DIA || DIA.i !== i) await abrirDia(i);
+      k = DIA.tandas.findIndex((x) => x.nombre === f);
+      if (k < 0) {   // no tiene ninguna vuelta completa: se vuelve a lo que había y se avisa
+        if (antes >= 0 && antes !== i) await abrirDia(antes);
+        aviso('Esa tanda no tiene ninguna vuelta completa: no hay nada que enseñar. Elige otra.', []); ir(); return;
+      }
+    }
+    if (location.hash === '#tanda/' + k) ir(); else location.hash = '#tanda/' + k;
+  };
+}
+function vVacio() {   // el día abierto no tiene ninguna vuelta completa: se dice y se puede elegir otra tanda
+  let h = `<div class="empty" style="padding-bottom:12px">${DIAS.length ? 'Aquí no hay ninguna vuelta completa.<br>Elige otra tanda:' : 'Todavía no hay vueltas completas.'}</div>`;
+  if (DIAS.length) h += selTandas();
+  $('#app').innerHTML = h + LIC_LINK; engancharSelT();
 }
 function vTanda() {
   const S = DIA.tandas[st.t], B = S.best;
@@ -615,16 +640,7 @@ function vTanda() {
   h += `</tbody></table><div class="leg" style="padding:0 12px"><span><i style="background:${COL.pu}"></i>Mejor sector de la tanda</span><span><i style="background:${COL.ye}"></i>+0,5 s o más</span><span><span style="color:#ffb44d">●</span> Vuelta con aviso</span></div></div>`;
   h += `<h2>Sensores por vuelta</h2><div class="mu" style="font-size:12px;margin:-2px 2px 8px">Elige un valor. Un punto naranja en el botón = esa medida dio algún aviso.</div><div class="chips" id="chips"></div><div class="card" id="sens" style="margin-top:8px"></div>`;
   $('#app').innerHTML = h;
-  $('#selT').onchange = async (e) => {
-    const v = e.target.value, p = v.indexOf('|'), i = +v.slice(0, p), f = v.slice(p + 1);
-    let k = +f;
-    if (i >= 0) {
-      if (DIA.i !== i) await abrirDia(i);
-      k = DIA.tandas.findIndex((x) => x.nombre === f);
-      if (k < 0) { aviso('Esa tanda no tiene ninguna vuelta completa.', []); ir(); return; }
-    }
-    if (location.hash === '#tanda/' + k) ir(); else location.hash = '#tanda/' + k;
-  };
+  engancharSelT();
   document.querySelectorAll('tr[data-n]').forEach((r) => r.onclick = () => { location.hash = `#vuelta/${st.t}/${r.dataset.n}`; });
   chips($('#chips'), S, () => sensVueltas($('#sens'), S), true);
   sensVueltas($('#sens'), S);
