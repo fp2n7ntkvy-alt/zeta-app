@@ -878,7 +878,7 @@ function mapa(cv, V, op) {
   if (!RP && !VS && !fina) linea(0, NS, SA ? 'rgba(0,0,0,.62)' : '#2a2f37', lw + (op.mini ? 3 : 8));
   if (RP) { /* repetición: se dibuja abajo */ }
   else if (VS) { const an = Math.max(2.5, Math.min(5, 2.6 * Math.sqrt(vz.z))); [...op.otras, o].forEach((oo) => lineaO(oo, 'rgba(0,0,0,.6)', an + 3)); op.otras.forEach((oo, i) => lineaO(oo, op.colOtras[i % op.colOtras.length], an)); lineaO(o, COL.ac, an); }
-  else if (fina) { linea(0, NS, 'rgba(0,0,0,.6)', 4.5); linea(0, NS, COL.ac, 2.2); }
+  else if (fina) { linea(0, NS, 'rgba(0,0,0,.6)', 6); linea(0, NS, COL.ac, 3.5); }   // ni gorda ni muy fina: el GPS (NEO-6M) tiene unos metros de error
   else if (op.modo === 'fre') { let k0 = 0; for (let k = 1; k <= NS; k++) if (k === NS || o.fase[k] !== o.fase[k0]) { linea(k0, k, o.fase[k0] < 0 ? COL.rd : o.fase[k0] > 0 ? COL.gr : '#d9dde3', lw); k0 = k; } }
   else if (op.gris) { linea(0, NS, '#5b6370', lw); if (op.tramo !== undefined && DIA.kb) linea(DIA.kb[op.tramo], DIA.kb[op.tramo + 1], COL.ac, lw + 1.5); }
   else if (op.modo === 'tra' && DIA.kb) { for (let j = 0; j < DIA.ntr; j++) { const d = V.tr[j] - DIA.btr[j]; linea(DIA.kb[j], DIA.kb[j + 1], d <= 0.005 ? COL.pu : d >= 0.2 ? COL.rd : COL.ye, lw); } }
@@ -942,7 +942,7 @@ function pastilla(g, x, y, px, py, txt, fondo, letra) {   // etiqueta redonda un
 // una curva de cerca: tu vuelta (naranja) y la de referencia (morado), donde empezais a frenar y la velocidad minima
 function dibujaCurva(g, w, h, V, op, CU, X, Y, RX, RY, T, ideal) {
   const tr = (AX, AY, a, b, col, lw) => { g.beginPath(); let up = false; for (let k = a; k <= b; k++) { if (!isFinite(AX[k])) { up = false; continue; } const [x, y] = T(AX[k], AY[k]); if (up) g.lineTo(x, y); else { g.moveTo(x, y); up = true; } } g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
-  const lw = 3;   // finas: se ve mejor por dónde pasa cada una
+  const lw = 4;   // más finas que antes (5), sin pasarse: el GPS tiene unos metros de error
   if (RX) tr(RX, RY, CU.a, CU.b, 'rgba(0,0,0,.6)', lw + 3); tr(X, Y, CU.a, CU.b, 'rgba(0,0,0,.6)', lw + 3);
   if (RX) tr(RX, RY, CU.a, CU.b, COL.pu, lw); tr(X, Y, CU.a, CU.b, COL.ac, lw);
   ideal();
