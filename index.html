@@ -119,7 +119,7 @@ const NS = 600;   // puntos por vuelta al comparar
 let DIAS = [], DIA = null, DEMO = false, ARCH = [];
 const APP = true;   // /*APP*/ true en la app del móvil (lo pone herramientas/app_movil.py): las tandas salen de lo guardado en el móvil
 const PANTALLA = 'http://192.168.4.1';
-const st = {vista:'dia', t:0, v:-1, j:0, mapa:'sec', canal:3, cur:0.5, A:null, B:null, sat:true, ideal:false, vz:{z:1, x:0, y:0}, pk:-1, pkV:null, vs:null};   // pk: punto tocado en el mapa (0..NS); vs: vueltas que se ven a la vez
+const st = {vista:'dia', t:0, v:-1, j:0, mapa:'lin', canal:3, cur:0.5, A:null, B:null, sat:true, ideal:false, vz:{z:1, x:0, y:0}, pk:-1, pkV:null, vs:null};   // pk: punto tocado en el mapa (0..NS); vs: vueltas que se ven a la vez
 
 // ---------------------------------------------------------------- utilidades
 const $ = (s) => document.querySelector(s);
@@ -596,7 +596,7 @@ function vVuelta() {
   let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#tanda/${st.t}">‹ Tanda ${st.t + 1}</a><div class="sp" style="text-align:center;font-weight:700">Vuelta ${V.n} <span class="mu" style="font-weight:500">de ${S.laps.length}</span></div>
     <a class="btn" ${prev ? `href="#vuelta/${st.t}/${prev.n}"` : 'style="opacity:.3"'} aria-label="Vuelta anterior">‹</a><a class="btn" ${next ? `href="#vuelta/${st.t}/${next.n}"` : 'style="opacity:.3"'} aria-label="Vuelta siguiente">›</a></div>`;
   h += `<div class="row" style="margin-top:8px;align-items:flex-end"><div class="big n">${fmtV(V.t)}</div><div style="padding-bottom:4px">${V === DIA.best ? '<span class="tag">MEJOR DEL DÍA</span><br>' : V === S.best ? '<span class="tag">MEJOR DE LA TANDA</span><br>' : ''}<span style="font-size:12px;color:${COL.pu2}">+${(V.t - DIA.optima).toFixed(2).replace('.', ',')} s sobre la óptima del día</span></div></div>`;
-  h += `<div class="seg" style="margin-top:12px"><button data-m="sec" class="${st.mapa === 'sec' ? 'on' : ''}">Sectores</button><button data-m="tra" class="${st.mapa === 'tra' ? 'on' : ''}">Curvas</button><button data-m="vel" class="${st.mapa === 'vel' ? 'on' : ''}">Velocidad</button><button data-m="fre" class="${st.mapa === 'fre' ? 'on' : ''}">Frenada</button><button data-m="vs" class="${st.mapa === 'vs' ? 'on' : ''}">Vueltas</button></div>`;
+  h += `<div class="seg" style="margin-top:12px"><button data-m="lin" class="${st.mapa === 'lin' ? 'on' : ''}">Trazada</button><button data-m="sec" class="${st.mapa === 'sec' ? 'on' : ''}">Sectores</button><button data-m="tra" class="${st.mapa === 'tra' ? 'on' : ''}">Curvas</button><button data-m="vel" class="${st.mapa === 'vel' ? 'on' : ''}">Velocidad</button><button data-m="fre" class="${st.mapa === 'fre' ? 'on' : ''}">Frenada</button><button data-m="vs" class="${st.mapa === 'vs' ? 'on' : ''}">Vueltas</button></div>`;
   if (st.pkV !== V) { st.pk = -1; st.pkV = V; }   // otra vuelta: sin punto tocado
   const R = V === DIA.best ? segunda(V) : DIA.best, nomR = R === V ? '' : (V === DIA.best ? 'tu 2ª mejor vuelta real' : 'tu mejor vuelta real') + ` (T${R.tk + 1}·V${R.n})`;
   if (!st.vsUser) st.vs = R !== V ? [R] : [];   // hasta que elija él: esta vuelta contra la mejor real (o la 2ª si esta es la mejor)
@@ -620,7 +620,7 @@ function vVuelta() {
   h += `</div><h2>Velocidad en la vuelta</h2><div class="card"><canvas id="vel" class="cv" style="height:130px"></canvas></div>`;
   $('#app').innerHTML = h;
   document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { st.mapa = b.dataset.m; vVuelta(); });
-  const leg = {tra:`<span><i style="background:${COL.pu}"></i>Tu mejor del día</span><span><i style="background:${COL.ye}"></i>Hasta 0,2 s</span><span><i style="background:${COL.rd}"></i>0,2 s o más</span>`, sec:`<span><i style="background:${COL.pu}"></i>Mejor del día</span><span><i style="background:${COL.ye}"></i>Más lento</span><span>C1 92 = km/h mínimos</span>`,
+  const leg = {lin:`<span><i style="background:${COL.ac}"></i>Tu trazada: el GPS real de esta vuelta, en una línea fina</span>`, tra:`<span><i style="background:${COL.pu}"></i>Tu mejor del día</span><span><i style="background:${COL.ye}"></i>Hasta 0,2 s</span><span><i style="background:${COL.rd}"></i>0,2 s o más</span>`, sec:`<span><i style="background:${COL.pu}"></i>Mejor del día</span><span><i style="background:${COL.ye}"></i>Más lento</span><span>C1 92 = km/h mínimos</span>`,
     vel:`<span><i style="background:#3b82f6"></i>Lento</span><span><i style="background:${COL.gr}"></i></span><span><i style="background:${COL.ye}"></i></span><span><i style="background:${COL.rd}"></i>Rápido</span>`,
     fre:`<span><i style="background:${COL.rd}"></i>Frenando</span><span><i style="background:${COL.gr}"></i>Acelerando</span><span><i style="background:#d9dde3"></i>Mantiene o levanta el pie</span><span><i style="background:${COL.rd};border-radius:50%;box-shadow:0 0 0 1.5px #fff"></i>Empieza a frenar</span><span><i style="background:#fff;border-radius:50%"></i>Punto más lento</span><span style="flex-basis:100%">Sale de cómo cambia la velocidad del GPS: no hay sensor de los pedales.</span>`,
     vs:`<span><i style="background:${COL.ac}"></i>Esta (${nomV(V)} ${fmtV(V.t)})</span>${vs.map((x, i) => `<span><i style="background:${COLV[i]}"></i>${nomV(x)} ${fmtV(x.t)}</span>`).join('')}<span style="flex-basis:100%">Cada línea es el GPS real de esa vuelta. Si se separan menos de unos ${GPS_ERR} m, puede ser el error del GPS.</span>`}[st.mapa];
@@ -874,9 +874,11 @@ function mapa(cv, V, op) {
   const lw = op.mini ? 3.5 : 7;
   const VS = op.modo === 'vs' && op.otras;   // varias vueltas a la vez: cada una su línea GPS real, en su color
   const lineaO = (oo, col, ancho) => { g.beginPath(); let up = false; for (let k = 0; k <= NS; k++) { const [x, y] = LL(oo.lat[k], oo.lon[k]); if (!isFinite(x) || !isFinite(oo.lat[k])) { up = false; continue; } if (up) g.lineTo(x, y); else { g.moveTo(x, y); up = true; } } g.strokeStyle = col; g.lineWidth = ancho; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
-  if (!RP && !VS) linea(0, NS, SA ? 'rgba(0,0,0,.62)' : '#2a2f37', lw + (op.mini ? 3 : 8));
+  const fina = op.modo === 'lin';   // trazada: una sola línea fina de un color (se aprecia mejor por dónde pasas)
+  if (!RP && !VS && !fina) linea(0, NS, SA ? 'rgba(0,0,0,.62)' : '#2a2f37', lw + (op.mini ? 3 : 8));
   if (RP) { /* repetición: se dibuja abajo */ }
   else if (VS) { const an = Math.max(2.5, Math.min(5, 2.6 * Math.sqrt(vz.z))); [...op.otras, o].forEach((oo) => lineaO(oo, 'rgba(0,0,0,.6)', an + 3)); op.otras.forEach((oo, i) => lineaO(oo, op.colOtras[i % op.colOtras.length], an)); lineaO(o, COL.ac, an); }
+  else if (fina) { linea(0, NS, 'rgba(0,0,0,.6)', 4.5); linea(0, NS, COL.ac, 2.2); }
   else if (op.modo === 'fre') { let k0 = 0; for (let k = 1; k <= NS; k++) if (k === NS || o.fase[k] !== o.fase[k0]) { linea(k0, k, o.fase[k0] < 0 ? COL.rd : o.fase[k0] > 0 ? COL.gr : '#d9dde3', lw); k0 = k; } }
   else if (op.gris) { linea(0, NS, '#5b6370', lw); if (op.tramo !== undefined && DIA.kb) linea(DIA.kb[op.tramo], DIA.kb[op.tramo + 1], COL.ac, lw + 1.5); }
   else if (op.modo === 'tra' && DIA.kb) { for (let j = 0; j < DIA.ntr; j++) { const d = V.tr[j] - DIA.btr[j]; linea(DIA.kb[j], DIA.kb[j + 1], d <= 0.005 ? COL.pu : d >= 0.2 ? COL.rd : COL.ye, lw); } }
@@ -940,8 +942,8 @@ function pastilla(g, x, y, px, py, txt, fondo, letra) {   // etiqueta redonda un
 // una curva de cerca: tu vuelta (naranja) y la de referencia (morado), donde empezais a frenar y la velocidad minima
 function dibujaCurva(g, w, h, V, op, CU, X, Y, RX, RY, T, ideal) {
   const tr = (AX, AY, a, b, col, lw) => { g.beginPath(); let up = false; for (let k = a; k <= b; k++) { if (!isFinite(AX[k])) { up = false; continue; } const [x, y] = T(AX[k], AY[k]); if (up) g.lineTo(x, y); else { g.moveTo(x, y); up = true; } } g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
-  const lw = 5;
-  if (RX) tr(RX, RY, CU.a, CU.b, 'rgba(0,0,0,.6)', lw + 5); tr(X, Y, CU.a, CU.b, 'rgba(0,0,0,.6)', lw + 5);
+  const lw = 3;   // finas: se ve mejor por dónde pasa cada una
+  if (RX) tr(RX, RY, CU.a, CU.b, 'rgba(0,0,0,.6)', lw + 3); tr(X, Y, CU.a, CU.b, 'rgba(0,0,0,.6)', lw + 3);
   if (RX) tr(RX, RY, CU.a, CU.b, COL.pu, lw); tr(X, Y, CU.a, CU.b, COL.ac, lw);
   ideal();
   const x = enTramo(V, CU.j), y = op.ref ? enTramo(op.ref, CU.j) : null, m = V.len / NS, mR = op.ref ? op.ref.len / NS : 0;
