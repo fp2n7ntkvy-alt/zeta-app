@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZETA · Tandas</title>
+<meta name="claude:search" content="Página para revisar en el móvil un día de circuito grabado por la pantalla ZETA: tandas, tiempos por vuelta y sectores, mapa del trazado con sectores, velocidad y frenadas, comparación de dos vueltas y sensores del motor. Tema oscuro tipo cronómetro de vueltas o data logger.">
+<style>
+:root{--bg:#0b0d10;--c1:#15181d;--c2:#1c2027;--ln:#23272e;--tx:#f2f4f7;--mu:#9aa3ad;--ac:#ffa21f;--pu:#b36bff;--pu2:#c9a7ff;--ye:#f5c542;--gr:#2fd27a;--bl:#4da3ff;--rd:#ff5a5a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:84px}
+.n{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.mu{color:var(--mu)}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.top{position:sticky;top:0;z-index:5;background:rgba(11,13,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid #161a1f}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:8px}
+.logo{font-weight:800;letter-spacing:.12em;color:var(--ac);font-size:20px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--c1);border-radius:999px;padding:6px 10px;font-size:12px;color:#c9d1d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo{background:#3a2a0c;color:#ffcf7a}
+h1{font-size:22px;margin:14px 0 2px}
+h2{font-size:15px;margin:18px 0 8px}
+.card{background:var(--c1);border-radius:16px;padding:14px}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.st{background:var(--c2);border-radius:12px;padding:9px 11px}
+.st .k{font-size:11px;color:var(--mu)}
+.st .v{font-size:22px;font-weight:700;margin-top:2px}
+.st .v small{font-size:12px;color:var(--mu);font-weight:600}
+.big{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.01em}
+.tag{display:inline-block;font-size:10px;font-weight:800;color:#111;background:var(--ac);border-radius:4px;padding:2px 6px;vertical-align:middle}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+button,.btn{font:inherit;border:0;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;border-radius:12px;background:var(--c1);color:var(--tx);font-weight:600;font-size:14px;text-decoration:none}
+.btn.pri{background:var(--ac);color:#111;font-weight:700}
+.btn.out{background:transparent;border:1px solid #2a2f37}
+.seg{display:flex;background:var(--c1);border-radius:12px;padding:3px}
+.seg button{flex:1;height:36px;border-radius:9px;background:transparent;color:var(--mu);font-weight:600;font-size:13px}
+.seg button.on{background:#2a2f37;color:var(--tx)}
+table{width:100%;border-collapse:collapse}
+.lt td,.lt th{padding:0 8px;height:36px;text-align:right;font-size:15px;white-space:nowrap}
+.lt th{font-size:11px;color:var(--mu);font-weight:600;height:30px;letter-spacing:.04em}
+.lt td:first-child,.lt th:first-child{text-align:left;font-size:13px;color:var(--mu);font-weight:600}
+.lt tr+tr td{border-top:1px solid #20242b}
+.lt tr.best td{background:#1f1a12}
+.lt tr.inc td{color:#7d858f;font-style:italic}
+.lt tbody tr{cursor:pointer}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ses{display:flex;gap:12px;align-items:center;cursor:pointer}
+.ses+.ses{margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--mu);margin-top:8px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.sc{position:relative;overflow:hidden}
+.sc:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--bar,#333)}
+canvas{display:block;width:100%;touch-action:pan-y}
+.cv{touch-action:none}
+.chip{height:34px;padding:0 12px;border-radius:999px;background:var(--c1);color:var(--mu);font-size:13px;font-weight:600;white-space:nowrap}
+.chip.on{background:#2a2f37;color:var(--tx)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+select{font:inherit;font-size:14px;font-weight:600;height:44px;border-radius:12px;background:var(--c1);color:var(--tx);border:1px solid #2a2f37;padding:0 10px;width:100%}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#101317;border-top:1px solid #1d2127;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.nav .wrap{display:flex}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#8b949e;text-decoration:none;padding:9px 0 10px}
+.nav a.on{color:var(--ac)}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.warn{background:#2a1f10;color:#ffb44d}
+.ro{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.ro b{font-size:22px}
+.empty{padding:40px 10px;text-align:center;color:var(--mu)}
+.sh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sh .v{font-size:30px;font-weight:800}
+.sh .v small{font-size:14px;color:var(--mu);font-weight:600}
+.plot{position:relative;display:flex;align-items:flex-end;gap:6px;height:160px;margin-top:4px}
+.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;z-index:1}
+.col b{font-size:13px;margin-bottom:4px;white-space:nowrap}
+.col span{display:block;width:100%;max-width:36px;border-radius:7px 7px 3px 3px}
+.labs{display:flex;gap:6px;margin-top:6px;border-top:1px solid #2a2f37;padding-top:6px}
+.labs span{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--mu);font-weight:600}
+.lim{position:absolute;left:0;right:0;border-top:2px dashed var(--rd);z-index:2}
+.lim em{position:absolute;left:0;top:-19px;font-size:11px;font-style:normal;font-weight:700;color:#ff8a8a;background:#15181d;padding:1px 5px;border-radius:4px}
+.op{display:flex;gap:12px;color:inherit;text-decoration:none;align-items:flex-start}
+.op+.op{margin-top:8px}
+.opl{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-top:1px solid #20242b}
+.opl span{color:var(--mu)}
+.opl b{text-align:right}
+.chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffb44d;margin-left:6px;vertical-align:1px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="ZETA">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+</head>
+<body>
+<div class="top"><div class="wrap"><div class="logo">ZETA</div><div id="estado" class="pill">Cargando…</div></div></div>
+<main class="wrap" id="app"><div class="empty">Cargando datos…</div></main>
+<nav class="nav"><div class="wrap">
+<a href="#dia" data-v="dia"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Día</a>
+<a href="#tanda" data-v="tanda"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Tanda</a>
+<a href="#vuelta" data-v="vuelta"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>Vuelta</a>
+<a href="#comparar" data-v="comparar"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 4-7 5 5"/><path d="M3 20h18"/></svg>Comparar</a>
+<a href="#archivos" data-v="archivos"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Archivos</a>
+</div></nav>
+<script>
+"use strict";
+// ZETA · página para revisar un día de circuito. La sirve la propia pantalla por su WiFi (sin internet).
+// Lee los archivos CSV de /log de la tarjeta SD. Si no hay pantalla (abierta aparte), enseña DATOS DE EJEMPLO.
+const CHN = ['ACEITE T','AGUA T','ADMIS. T','P.ACEITE','P.GASOL.','AFR','TURBO','BATERIA','ESCAPE T'];
+const CHL = ['Temp. aceite','Temp. agua','Temp. admisión','Pres. aceite','Pres. gasolina','Mezcla','Turbo','Batería','Temp. escape'];
+const CHU = ['°C','°C','°C','bar','bar','AFR','bar','V','°C'];
+const CHD = [0,0,0,1,1,1,2,1,0];
+const COL = {pu:'#b36bff',pu2:'#c9a7ff',ye:'#f5c542',gr:'#2fd27a',bl:'#4da3ff',ac:'#ffa21f',rd:'#ff5a5a',mu:'#9aa3ad',ln:'#23272e'};
+const NS = 600;   // puntos por vuelta al comparar
+let DIAS = [], DIA = null, DEMO = false, ARCH = [];
+const APP = true;   // /*APP*/ true en la app del móvil (lo pone herramientas/app_movil.py): las tandas salen de lo guardado en el móvil
+const PANTALLA = 'http://192.168.4.1';
+const st = {vista:'dia', t:0, v:-1, j:0, mapa:'sec', canal:3, cur:0.5, A:null, B:null, sat:true, ideal:false, vz:{z:1, x:0, y:0}, pk:-1, pkV:null, vs:null};   // pk: punto tocado en el mapa (0..NS); vs: vueltas que se ven a la vez
+
+// ---------------------------------------------------------------- utilidades
+const $ = (s) => document.querySelector(s);
+const fmtV = (s) => { if (!isFinite(s)) return '—'; const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2); };
+const fmtS = (s) => isFinite(s) ? s.toFixed(2) : '—';
+const fmtD = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(2).replace('.', ',');
+const fmtC = (i, v) => isFinite(v) ? v.toFixed(CHD[i]) : '—';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hora(ini) { const m = /(\d\d):(\d\d)/.exec(ini || ''); return m ? m[1] + ':' + m[2] : ''; }
+
+// ---------------------------------------------------------------- leer un archivo de grabación
+function leerLog(txt, nombre) {
+  const S = {nombre, circuito:'', inicio:'', meta:null, alarma:{}, laps:[]};
+  const L = txt.split(/\r?\n/); let cols = null; const filas = [];
+  for (const l of L) {
+    if (!l) continue;
+    if (l[0] === '#') {
+      const p = l.slice(1).split(','), k = p[0].trim();
+      if (k === 'circuito') S.circuito = p[1] || '';
+      else if (k === 'inicio') S.inicio = p[1] || '';
+      else if (k === 'meta') S.meta = {lat:+p[1], lon:+p[2]};
+      else if (k === 'simulado') S.sim = p.slice(1).join(',').trim() || 'datos de prueba';   // la pantalla avisa de lo que NO es real
+      else if (k === 'geo') S.geo = {k:+p[1], x0:+p[2], y1:+p[3], s:+p[4], cx:+p[5], cy:+p[6], md:+p[7]};   // circuito de la pantalla: para su foto de satélite
+      else if (k === 'alarma') S.alarma[+p[1]] = {lo: p[2] === '' ? NaN : +p[2], hi: p[3] === '' ? NaN : +p[3]};
+      else if (k === 'V') S.laps.push({n:+p[1], tFin:+p[2], t:+p[3], s:[+p[4], +p[5], +p[6]]});
+      continue;
+    }
+    if (!cols) { cols = l.split(','); continue; }
+    filas.push(l);
+  }
+  const n = filas.length, nc = cols ? cols.length : 0, D = [];
+  for (let c = 0; c < nc; c++) D.push(new Float64Array(n));
+  for (let i = 0; i < n; i++) { const p = filas[i].split(','); for (let c = 0; c < nc; c++) { const v = p[c]; D[c][i] = (v === undefined || v === '') ? NaN : +v; } }
+  const idx = (nm) => cols ? cols.indexOf(nm) : -1, col = (nm) => { const k = idx(nm); return k >= 0 ? D[k] : new Float64Array(n).fill(NaN); };
+  S.n = n; S.t = col('t'); S.lat = col('lat'); S.lon = col('lon'); S.kmh = col('kmh'); S.rpm = col('rpm'); S.g = col('marcha');
+  S.ch = CHN.map((nm) => col(nm));
+  S.dist = new Float64Array(n);   // metros recorridos (integrando la velocidad)
+  for (let i = 1; i < n; i++) { const a = S.kmh[i - 1], b = S.kmh[i], dt = S.t[i] - S.t[i - 1]; S.dist[i] = S.dist[i - 1] + (isFinite(a) && isFinite(b) && dt > 0 && dt < 2 ? (a + b) / 2 / 3.6 * dt : 0); }
+  for (const V of S.laps) {
+    const t0 = V.tFin - V.t; let i0 = 0, i1 = n - 1;
+    while (i0 < n - 1 && S.t[i0] < t0) i0++;
+    while (i1 > 0 && S.t[i1] > V.tFin) i1--;
+    V.i0 = i0; V.i1 = i1; V.d0 = S.dist[i0]; V.len = S.dist[i1] - S.dist[i0]; V.S = S;
+    V.vmax = 0; V.mn = []; V.mx = []; V.av = []; V.al = [];
+    for (let c = 0; c < 9; c++) { let mn = Infinity, mx = -Infinity, s = 0, k = 0, al = 0; const a = S.alarma[c];
+      for (let i = i0; i <= i1; i++) { const v = S.ch[c][i]; if (!isFinite(v)) continue; mn = Math.min(mn, v); mx = Math.max(mx, v); s += v; k++; if (a && ((isFinite(a.hi) && v > a.hi) || (isFinite(a.lo) && v < a.lo))) al++; }
+      V.mn.push(k ? mn : NaN); V.mx.push(k ? mx : NaN); V.av.push(k ? s / k : NaN); V.al.push(al); }
+    for (let i = i0; i <= i1; i++) if (S.kmh[i] > V.vmax) V.vmax = S.kmh[i];
+    V.avisos = V.al.reduce((a, b) => a + (b > 0 ? 1 : 0), 0);
+  }
+  S.best = S.laps.reduce((b, V) => (!b || V.t < b.t) ? V : b, null);
+  S.bs = [0, 1, 2].map((k) => Math.min(...S.laps.map((V) => V.s[k])));
+  S.ideal = S.bs.reduce((a, b) => a + b, 0);
+  return S;
+}
+function armarDia(sesiones) {
+  const D = {tandas: sesiones.filter((S) => S.laps.length).sort((a, b) => a.inicio < b.inicio ? -1 : 1)};
+  D.tandas.forEach((S, k) => { S.k = k; S.laps.forEach((V) => { V.tk = k; }); });
+  D.laps = D.tandas.flatMap((S) => S.laps);
+  D.best = D.laps.reduce((b, V) => (!b || V.t < b.t) ? V : b, null);
+  D.bs = [0, 1, 2].map((k) => Math.min(...D.laps.map((V) => V.s[k])));
+  D.ideal = D.bs.reduce((a, b) => a + b, 0);
+  D.circuito = (D.tandas[0] || {}).circuito || 'Circuito';
+  D.fecha = ((D.tandas[0] || {}).inicio || '').slice(0, 10);
+  D.sim = [...new Set(D.tandas.filter((S) => S.sim).map((S) => S.sim))];   // avisos de las tandas grabadas con datos de prueba
+  tramos(D);
+  return D;
+}
+// Tramos: la vuelta se parte en un tramo por curva (el corte va a mitad de camino entre dos curvas, sacadas de la
+// mejor vuelta del dia). Vuelta optima = la suma de tus mejores tramos del dia, aunque sean de vueltas distintas.
+function tramos(D) {
+  const B = D.best; if (!B) return; const c = serie(B).curvas;
+  const kb = [0]; for (let j = 1; j < c.length; j++) kb.push(Math.round((c[j - 1].k + c[j].k) / 2)); kb.push(NS);
+  D.kb = kb; D.ntr = kb.length - 1;
+  for (const V of D.laps) { const o = serie(V); V.tr = []; for (let j = 0; j < D.ntr; j++) V.tr.push(o.t[kb[j + 1]] - o.t[kb[j]]); }
+  D.btr = []; D.btrV = [];
+  for (let j = 0; j < D.ntr; j++) { let m = null; for (const V of D.laps) if (!m || V.tr[j] < m.tr[j]) m = V; D.btr.push(m.tr[j]); D.btrV.push(m); }
+  D.optima = D.btr.reduce((a, b) => a + b, 0);
+  const top3 = (L) => { const q = L.map((V) => V.t).sort((a, b) => a - b); return q.length >= 3 ? q[2] - q[0] : NaN; };
+  D.cons = top3(D.laps);
+  D.tandas.forEach((S) => { S.cons = top3(S.laps); S.optima = 0; for (let j = 0; j < D.ntr; j++) S.optima += Math.min(...S.laps.map((V) => V.tr[j])); });
+}
+// constancia: diferencia entre tu mejor vuelta y la tercera mejor
+function consTxt(v) { return !isFinite(v) ? ['Faltan vueltas', COL.mu] : v <= 0.5 ? ['Muy constante', COL.gr] : v <= 1 ? ['Bien', '#e6e9ee'] : ['Mejorable', '#ffb44d']; }
+// punto mas lento de un tramo y donde empieza la frenada antes de el
+function enTramo(V, j) {
+  const o = serie(V), k0 = DIA.kb[j], k1 = DIA.kb[j + 1], m = V.len / NS; let km = k0, kf = k0;
+  for (let k = k0; k <= k1; k++) if (o.v[k] < o.v[km]) km = k;
+  for (let k = k0; k <= km; k++) if (o.v[k] > o.v[kf]) kf = k;
+  return {km, kf, vmin:o.v[km], gmin:o.g[km], vf:o.v[kf], pos:kf * m, sal:o.v[k1]};
+}
+// donde mejorar: los 3 tramos en los que la vuelta V pierde mas contra tu mejor tramo del dia, y por que
+function oportunidades(V) {
+  const D = DIA, out = []; if (!D.kb) return out;
+  for (let j = 0; j < D.ntr; j++) {
+    const R = D.btrV[j], perd = V.tr[j] - D.btr[j]; if (R === V || perd < 0.03) continue;
+    const x = enTramo(V, j), y = enTramo(R, j), fr = y.pos - x.pos, cur = y.vmin - x.vmin, sal = y.sal - x.sal;
+    const sc = [Math.max(0, fr) / 8, Math.max(0, cur) / 3, Math.max(0, sal) / 3, Math.max(0, -fr) / 8], top = sc.indexOf(Math.max(...sc));
+    const titulo = sc[top] < 0.4 ? 'Busca una línea más limpia' : ['Frena más tarde', 'Pasa más rápido por la curva', 'Sal con más velocidad', 'Frenas demasiado tarde'][top];
+    out.push({j, perd, R, x, y, fr, cur, sal, titulo});
+  }
+  return out.sort((a, b) => b.perd - a.perd).slice(0, 3);
+}
+// fuerzas G aproximadas, calculadas con la velocidad y el rumbo del GPS
+function gfuerzas(V) {
+  const o = serie(V), m = V.len / NS, W = 4, kx = Math.cos(o.lat[0] * Math.PI / 180) * 111320, ky = 110540; let fr = 0, ac = 0, la = 0;
+  for (let k = W; k <= NS - W; k++) {
+    const dt = o.t[k + W] - o.t[k - W]; if (!(dt > 0)) continue;
+    const a = (o.v[k + W] - o.v[k - W]) / 3.6 / dt / 9.81; if (a < fr) fr = a; if (a > ac) ac = a;
+    const h1 = Math.atan2((o.lat[k] - o.lat[k - W]) * ky, (o.lon[k] - o.lon[k - W]) * kx), h2 = Math.atan2((o.lat[k + W] - o.lat[k]) * ky, (o.lon[k + W] - o.lon[k]) * kx);
+    let dh = h2 - h1; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
+    const v = o.v[k] / 3.6, l = v * v * Math.abs(dh) / (W * m) / 9.81; if (isFinite(l) && l > la) la = l;
+  }
+  return {fr:-fr, ac, la};
+}
+const fmtP = (d) => (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2).replace('.', ',');
+// una vuelta repartida en NS puntos por distancia (para el mapa y para comparar)
+function serie(V) {
+  if (V._s) return V._s;
+  const S = V.S, o = {t:new Float64Array(NS + 1), v:new Float64Array(NS + 1), rpm:new Float64Array(NS + 1), g:new Float64Array(NS + 1), lat:new Float64Array(NS + 1), lon:new Float64Array(NS + 1), ch:CHN.map(() => new Float64Array(NS + 1))};
+  const t0 = V.tFin - V.t; let j = V.i0;
+  const lerp = (A, a, b, u) => { const x = A[a], y = A[b]; return isFinite(x) && isFinite(y) ? x + (y - x) * u : (isFinite(x) ? x : y); };
+  for (let k = 0; k <= NS; k++) {
+    const d = V.d0 + V.len * k / NS;
+    while (j < V.i1 && S.dist[j + 1] < d) j++;
+    const a = j, b = Math.min(j + 1, V.i1), dd = S.dist[b] - S.dist[a], u = dd > 0 ? Math.min(1, Math.max(0, (d - S.dist[a]) / dd)) : 0;
+    o.t[k] = lerp(S.t, a, b, u) - t0; o.v[k] = lerp(S.kmh, a, b, u); o.rpm[k] = lerp(S.rpm, a, b, u); o.g[k] = S.g[u < 0.5 ? a : b];
+    o.lat[k] = lerp(S.lat, a, b, u); o.lon[k] = lerp(S.lon, a, b, u);
+    for (let c = 0; c < 9; c++) o.ch[c][k] = lerp(S.ch[c], a, b, u);
+  }
+  o.t[0] = 0; o.t[NS] = V.t;
+  // límites de sector (fracción de la vuelta) a partir de los tiempos de sector
+  o.sec = [0, 0]; let acc = 0;
+  for (let q = 0; q < 2; q++) { acc += V.s[q]; let k = 0; while (k < NS && o.t[k] < acc) k++; o.sec[q] = k / NS; }
+  // curvas: mínimos de velocidad; frenada: el máximo de velocidad antes de cada curva
+  o.curvas = []; const W = Math.round(NS * 0.025);
+  for (let k = W; k <= NS - W; k++) {
+    let min = true; for (let q = k - W; q <= k + W; q++) if (o.v[q] < o.v[k]) { min = false; break; }
+    if (!min) continue;
+    let mx = 0, km = k; for (let q = Math.max(0, k - 6 * W); q < k; q++) if (o.v[q] > mx) { mx = o.v[q]; km = q; }
+    if (mx - o.v[k] > 12 && (!o.curvas.length || k - o.curvas[o.curvas.length - 1].k > 2 * W)) o.curvas.push({k, v:o.v[k], g:o.g[k], fr:km});
+  }
+  // frenar / acelerar: SOLO con la velocidad del GPS (no hay sensor de pedales). G longitudinal en una ventana de ±3 puntos;
+  // fase -1 = pierde velocidad rápido (frenando), 1 = gana velocidad (acelerando), 0 = la mantiene o levanta el pie
+  o.gl = new Float64Array(NS + 1); o.fase = new Int8Array(NS + 1);
+  for (let k = 0; k <= NS; k++) { const a = Math.max(0, k - 3), b = Math.min(NS, k + 3), dt = o.t[b] - o.t[a];
+    o.gl[k] = dt > 0 && isFinite(o.v[a]) && isFinite(o.v[b]) ? (o.v[b] - o.v[a]) / 3.6 / dt / 9.81 : NaN;
+    o.fase[k] = !isFinite(o.gl[k]) ? 0 : o.gl[k] <= -0.18 ? -1 : o.gl[k] >= 0.04 ? 1 : 0; }
+  V._s = o; return o;
+}
+
+// ---------------------------------------------------------------- datos: de la pantalla o de ejemplo
+async function cargar() {
+  if (APP) return appCargar();
+  if (location.hash === '#enviar') return vEnviar();   // ventana abierta por la app («Traer de la pantalla»)
+  try {
+    const r = await fetch('/api/logs', {cache:'no-store'});
+    if (!r.ok) throw 0;
+    ARCH = await r.json();
+    agrupar();
+    if (!DIAS.length) { $('#estado').textContent = 'Pantalla ZETA · sin grabaciones'; $('#app').innerHTML = '<div class="empty">Todavía no hay tandas grabadas.<br>Se graban solas al usar el crono de CIRCUITO.</div>'; return; }
+    await abrirDia(0);
+    $('#estado').innerHTML = estadoTxt();
+  } catch (e) {
+    DEMO = true; ARCH = demoArchivos();
+    DIA = armarDia(ARCH.map((a) => leerLog(a.txt, a.f)));
+    $('#estado').className = 'pill demo'; $('#estado').textContent = 'DATOS DE EJEMPLO (simulados)';
+  }
+  st.A = DIA.best; st.B = segunda(DIA.best);
+  ir();
+}
+async function abrirDia(i) {
+  $('#app').innerHTML = '<div class="empty">Cargando tandas…</div>';
+  const ses = [];
+  for (const a of DIAS[i].files) { const r = await leer('/log/' + encodeURIComponent(a.f)); ses.push(leerLog(await r.text(), a.f)); }
+  DIA = armarDia(ses); DIA.i = i;
+  st.A = DIA.best; st.B = segunda(DIA.best);
+}
+function segunda(V) { const L = DIA.laps.filter((x) => x !== V).sort((a, b) => a.t - b.t); return L[0] || V; }
+
+// ---------------------------------------------------------------- APP DEL MÓVIL: tandas guardadas en el propio móvil (IndexedDB)
+// La página de la pantalla baja un archivo .zeta («Guardar en el móvil»): las tandas (CSV tal cual) y la foto y la pista de cada
+// circuito. La app lo abre con «Abrir tanda» y lo guarda en el móvil: se ve sin internet y sin la pantalla, aunque se cierre la app.
+// Una app web https no puede pedirle nada a http://192.168.4.1 (el navegador lo bloquea), por eso va con archivo.
+let BD = null;
+function bdAbrir() {
+  if (BD) return Promise.resolve(BD);
+  return new Promise((ok, mal) => { const q = indexedDB.open('zeta', 1); q.onupgradeneeded = () => q.result.createObjectStore('archivos'); q.onsuccess = () => ok(BD = q.result); q.onerror = () => mal(q.error); });
+}
+async function bd(modo, fn) {
+  const db = await bdAbrir();
+  return new Promise((ok, mal) => { const tx = db.transaction('archivos', modo), q = fn(tx.objectStore('archivos')); tx.oncomplete = () => ok(q ? q.result : undefined); tx.onerror = tx.onabort = () => mal(tx.error); });
+}
+const bdLeer = (r) => bd('readonly', (s) => s.get(r));
+const bdClaves = () => bd('readonly', (s) => s.getAllKeys());
+async function leer(ruta) {   // en la pantalla: por su WiFi; en la app: lo guardado en el móvil
+  if (!APP) return fetch(ruta);
+  const e = await bdLeer(decodeURIComponent(ruta));
+  return e ? new Response(e.b, {headers:{'Content-Type':e.t}}) : new Response('', {status:404});
+}
+const RUTA_OK = /^\/(log\/[A-Za-z0-9_.-]{1,60}\.csv|satw\/\d{1,2}|sat\/\d{1,2}|pista\/\d{1,2})$/;
+const MIME = {log:'text/csv', satw:'image/jpeg', sat:'application/octet-stream', pista:'application/json'};
+const estadoTxt = () => APP ? `● En este móvil · ${ARCH.length} ${ARCH.length === 1 ? 'tanda' : 'tandas'}` : '● Conectado a la pantalla ZETA · sin internet';
+function agrupar() {
+  const porDia = {};
+  for (const a of ARCH) { const d = /^(\d{8})/.exec(a.f); const k = d ? d[1] : 'sin fecha'; (porDia[k] = porDia[k] || []).push(a); }
+  DIAS = Object.keys(porDia).sort().reverse().map((k) => ({k, files:porDia[k]}));
+}
+function partesDe(buf, nombre) {   // un .zeta ("ZETA-TANDAS 1", línea JSON con las partes y detrás sus bytes) o un .csv de la pantalla
+  const u = new Uint8Array(buf), td = new TextDecoder(), M = 'ZETA-TANDAS 1\n';
+  if (td.decode(u.subarray(0, M.length)) === M) {
+    const fin = u.indexOf(10, M.length); if (fin < 0) throw 'cabecera rota';
+    const J = JSON.parse(td.decode(u.subarray(M.length, fin))); let p = fin + 1; const out = [];
+    for (const x of J.partes || []) {
+      if (!(x.n >= 0) || p + x.n > u.length) throw 'archivo incompleto (se cortó al bajarlo)';
+      if (RUTA_OK.test(x.r)) out.push([x.r, {b:buf.slice(p, p + x.n), t:MIME[x.r.split('/')[1]], n:x.n}]);
+      p += x.n;
+    }
+    if (p !== u.length) throw 'archivo incompleto (se cortó al bajarlo)';
+    return out;
+  }
+  const n = String(nombre).split(/[\\/]/).pop().replace(/[^A-Za-z0-9_.-]/g, '_').slice(-60);
+  if (/\.csv$/i.test(n) && /^t,lat,lon/m.test(td.decode(u.subarray(0, Math.min(u.length, 6000))))) return [['/log/' + n.replace(/\.csv$/i, '.csv'), {b:buf, t:'text/csv', n:buf.byteLength}]];
+  throw 'no es un archivo de tandas ZETA';
+}
+async function importar(lista) {   // lo elegido con «Abrir tanda» (o lo que manda la pantalla)
+  let nT = 0; const mal = [];
+  for (const it of lista) {
+    try { const P = partesDe(it.buf, it.nombre); await bd('readwrite', (s) => { for (const [r, e] of P) s.put(e, r); }); nT += P.filter(([r]) => r.startsWith('/log/')).length; }
+    catch (e) { mal.push(it.nombre + ': ' + e); }
+  }
+  if (nT && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // que el móvil no lo borre para hacer sitio
+  await appCargar();
+  aviso(nT ? `Guardada${nT === 1 ? '' : 's'} ${nT} tanda${nT === 1 ? '' : 's'} en este móvil.` : 'No se ha guardado ninguna tanda.', mal);
+}
+function aviso(txt, mal) {   // aviso abajo, encima de la barra; se quita solo o tocándolo
+  let d = $('#aviso'); if (!d) { d = document.createElement('div'); d.id = 'aviso'; document.body.appendChild(d); }
+  const m = mal && mal.length; d.className = 'card' + (m ? ' warn' : '');
+  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:92px;z-index:20;max-width:696px;margin:0 auto;font-size:13px;line-height:1.45;box-shadow:0 6px 24px #000c';
+  d.innerHTML = `<b>${esc(txt)}</b>${m ? '<br>' + mal.map(esc).join('<br>') : ''}`; d.onclick = () => d.remove();
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => d.remove(), m ? 15000 : 6000);
+}
+async function listaApp() {
+  const L = [];
+  for (const r of await bdClaves()) if (String(r).startsWith('/log/')) { const e = await bdLeer(r); L.push({f:r.slice(5), size:e ? e.n || e.b.byteLength : 0}); }
+  return L;
+}
+async function appCargar() {
+  try { ARCH = await listaApp(); }
+  catch (e) { $('#app').innerHTML = '<div class="empty">Este navegador no deja guardar datos (¿modo privado?).<br>Ábrela normal o instálala.</div>'; return; }
+  agrupar(); DEMO = false; DIA = null;
+  $('#estado').className = 'pill'; $('#estado').innerHTML = estadoTxt();
+  if (DIAS.length) { await abrirDia(0); st.A = DIA.best; st.B = segunda(DIA.best); }
+  ir();
+}
+function instalarHTML() {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return '';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return `<div class="card warn" style="margin-top:12px;font-size:13px;line-height:1.45"><b>Instala la app</b><br>${ios ? 'En Safari: botón <b>Compartir</b> › <b>Añadir a pantalla de inicio</b>.' : 'En el menú del navegador (⋮) › <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.'}<br>Ábrela siempre desde ese icono: las tandas se guardan dentro de la app y funciona sin internet.</div>`;
+}
+const botonesApp = () => `<div class="row" style="gap:8px;margin-top:12px"><label class="btn pri" style="flex:1">Abrir tanda<input type="file" id="abrir" multiple style="display:none"></label><button class="btn" id="traer" style="flex:1">Traer de la pantalla (prueba)</button></div>`;
+function enganchar() {
+  const a = $('#abrir'); if (a) a.onchange = async () => { const L = []; for (const f of a.files) L.push({nombre:f.name, buf:await f.arrayBuffer()}); a.value = ''; if (L.length) importar(L); };
+  const t = $('#traer'); if (t) t.onclick = traer;
+}
+function vAppVacia() {
+  $('#app').innerHTML = `<h1>Tus tandas, sin la pantalla</h1>${instalarHTML()}<div class="card" style="margin-top:12px;font-size:14px;line-height:1.55"><b>Cómo traerlas</b><br>1. Con el coche parado, en la pantalla: AJUSTES › CIRCUITO › <i>Ver las tandas en el móvil</i>.<br>2. Conecta el móvil a esa WiFi y abre <b>192.168.4.1</b>.<br>3. Pulsa <b>Guardar en el móvil</b>.<br>4. Vuelve aquí y pulsa <b>Abrir tanda</b>.</div>${botonesApp()}<div style="text-align:center;margin-top:16px"><a href="#" id="ejemplo" class="mu">Ver un ejemplo (datos inventados)</a></div>` + LIC_LINK;
+  enganchar();
+  $('#ejemplo').onclick = (e) => { e.preventDefault(); verEjemplo(); };
+}
+function verEjemplo() {
+  DEMO = true; ARCH = demoArchivos(); DIA = armarDia(ARCH.map((a) => leerLog(a.txt, a.f)));
+  $('#estado').className = 'pill demo'; $('#estado').textContent = 'DATOS DE EJEMPLO (simulados)';
+  st.A = DIA.best; st.B = segunda(DIA.best); if (location.hash === '#dia') ir(); else location.hash = '#dia';
+}
+async function vArchivosApp() {
+  let L = []; try { L = await listaApp(); } catch (e) {}
+  L.sort((a, b) => b.f.localeCompare(a.f));
+  let h = `<h1>Tandas en este móvil</h1>${instalarHTML()}${DEMO ? '<div class="card warn" style="margin-top:10px;font-size:13px">Estás viendo el EJEMPLO (datos inventados). Abre una tanda para ver las tuyas.</div>' : ''}${botonesApp()}<div class="card" style="margin-top:12px;padding:6px 0">`;
+  h += L.length ? L.map((a) => `<div class="row" style="padding:8px 10px 8px 14px;border-top:1px solid #20242b;gap:6px"><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(a.f)}</div><div class="mu" style="font-size:12px">${(a.size / 1024).toFixed(0)} KB</div></div><button class="btn out" style="padding:0 10px" data-csv="${esc(a.f)}">CSV</button><button class="btn out" style="padding:0 10px" data-gpx="${esc(a.f)}">GPX</button><button class="btn out" style="padding:0 12px" data-borra="${esc(a.f)}" aria-label="Borrar">✕</button></div>`).join('') : '<div class="mu" style="padding:12px 14px">Todavía no hay tandas guardadas.</div>';
+  h += `</div><button class="btn" id="copia" style="width:100%;margin-top:12px">Copia de seguridad</button><div class="mu" style="font-size:12px;margin-top:6px;line-height:1.4">La copia es un archivo .zeta con todas las tandas y fotos. Guárdala en Archivos o en el PC. Para recuperarla: <b>Abrir tanda</b> y elígela.<br>GPX: solo posiciones y hora, para otros programas. CSV: todo, para Excel.</div>` + LIC_LINK;
+  $('#app').innerHTML = h; enganchar();
+  $('#copia').onclick = copia;
+  document.querySelectorAll('[data-csv]').forEach((b) => b.onclick = async () => { const e = await bdLeer('/log/' + b.dataset.csv); if (e) bajar(new Blob([e.b], {type:'text/csv'}), b.dataset.csv); });
+  document.querySelectorAll('[data-gpx]').forEach((b) => b.onclick = async () => { const e = await bdLeer('/log/' + b.dataset.gpx); if (e) bajar(new Blob([gpx(leerLog(new TextDecoder().decode(e.b), b.dataset.gpx))], {type:'application/gpx+xml'}), b.dataset.gpx.replace(/\.csv$/i, '.gpx')); });
+  document.querySelectorAll('[data-borra]').forEach((b) => b.onclick = async () => {   // dos toques: el primero pregunta
+    if (b.textContent !== '¿Borrar?') { b.textContent = '¿Borrar?'; return; }
+    await bd('readwrite', (s) => s.delete('/log/' + b.dataset.borra)); await appCargar();
+  });
+}
+async function bajar(blob, nombre) {   // en el móvil, con el menú de compartir (Guardar en Archivos); en el PC, descarga normal
+  const f = new File([blob], nombre, {type:blob.type || 'application/octet-stream'});
+  if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({files:[f]})) { try { await navigator.share({files:[f]}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = nombre; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+async function copia() {
+  const P = [], B = [];
+  for (const r of await bdClaves()) { const e = await bdLeer(r); if (e && RUTA_OK.test(r)) { P.push({r, n:e.b.byteLength, t:e.t}); B.push(e.b); } }
+  if (!P.length) { aviso('No hay nada que copiar.', []); return; }
+  bajar(new Blob(['ZETA-TANDAS 1\n' + JSON.stringify({v:1, partes:P}) + '\n', ...B], {type:'application/octet-stream'}), 'ZETA_copia_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.zeta');
+}
+function gpx(S) {   // posiciones y hora (la hora de la pantalla, sin zona horaria); sin repetir puntos (la pantalla graba más filas que posiciones)
+  const m = /(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?/.exec(S.inicio || ''), t0 = m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : NaN;
+  let pl = '', ant = '';
+  for (let i = 0; i < S.n; i++) {
+    if (!isFinite(S.lat[i]) || !isFinite(S.lon[i])) continue;
+    const la = S.lat[i].toFixed(7), lo = S.lon[i].toFixed(7); if (la + lo === ant) continue; ant = la + lo;
+    pl += `<trkpt lat="${la}" lon="${lo}">${isFinite(t0) && isFinite(S.t[i]) ? '<time>' + new Date(t0 + S.t[i] * 1000).toISOString().slice(0, 23) + '</time>' : ''}</trkpt>\n`;
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ZETA" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(S.circuito || S.nombre)}</name><trkseg>\n${pl}</trkseg></trk>\n</gpx>\n`;
+}
+// «Traer de la pantalla» (EN PRUEBA): la app abre la página de la pantalla en otra ventana y esta, si tú le das a Enviar, le pasa
+// las tandas. Entre ventanas el navegador sí deja. Si el móvil no lo permite, queda «Guardar en el móvil» + «Abrir tanda».
+function traer() {
+  const w = window.open(PANTALLA + '/#enviar', 'zeta_pantalla');
+  if (!w) { aviso('El móvil no ha dejado abrir la pantalla desde la app.', ['Usa «Guardar en el móvil» en la página de la pantalla (192.168.4.1) y luego «Abrir tanda» aquí.']); return; }
+  let n = 0; const pide = setInterval(() => { try { w.postMessage({zeta:'pide'}, '*'); } catch (e) {} if (++n > 240) clearInterval(pide); }, 500);
+  const oir = (ev) => {
+    if (ev.source !== w || !ev.data || !(ev.data.zeta instanceof ArrayBuffer)) return;
+    clearInterval(pide); removeEventListener('message', oir); try { w.close(); } catch (e) {}
+    importar([{nombre:'pantalla.zeta', buf:ev.data.zeta}]);
+  };
+  addEventListener('message', oir);
+}
+function vEnviar() {   // (en la pantalla) ventana abierta por la app: manda las tandas solo si tú le das a Enviar
+  const app = $('#app'); $('#estado').innerHTML = '● Pantalla ZETA';
+  if (!window.opener) { app.innerHTML = '<div class="empty">Esta página se abre desde la app ZETA («Traer de la pantalla»).<br><br><a href="/" class="btn">Ver las tandas aquí</a></div>'; return; }
+  app.innerHTML = '<div class="empty">Esperando a la app ZETA…</div>';
+  let origen = null;
+  addEventListener('message', (ev) => {
+    if (ev.source !== window.opener || !ev.data || ev.data.zeta !== 'pide' || origen) return;
+    origen = ev.origin;
+    app.innerHTML = `<h1>Llevar las tandas al móvil</h1><div class="card" style="font-size:14px;line-height:1.5">La app <b>${esc(origen)}</b> quiere guardar en el móvil todas las tandas de la tarjeta.</div><div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" id="si" style="flex:1">Enviar</button><button class="btn" id="no" style="flex:1">No</button></div>`;
+    $('#no').onclick = () => window.close();
+    $('#si').onclick = async () => {
+      app.innerHTML = '<div class="empty">Enviando…</div>';
+      try { const r = await fetch('/zeta'); if (!r.ok) throw 'la pantalla dice ' + r.status; const b = await r.arrayBuffer(); window.opener.postMessage({zeta:b}, origen, [b]); app.innerHTML = '<div class="empty">Enviado. Vuelve a la app.</div>'; }
+      catch (e) { app.innerHTML = '<div class="empty">No se ha podido: ' + esc(String(e)) + '</div>'; }
+    };
+  });
+}
+const zetaHTML = () => `<div class="card" style="margin-top:12px;font-size:13px;line-height:1.5"><b style="font-size:15px">Llévate las tandas al móvil</b><br>Guárdalas y míralas luego con la app ZETA, sin la pantalla y sin internet.<div class="row" style="gap:8px;margin:10px 0 6px">${DIA && DIAS[DIA.i] && /^\d{8}$/.test(DIAS[DIA.i].k) ? `<a class="btn pri" style="flex:1" href="/zeta?dia=${DIAS[DIA.i].k}" download>Guardar este día</a>` : ''}<a class="btn${DIA && DIAS[DIA.i] ? '' : ' pri'}" style="flex:1" href="/zeta" download>Guardar todas</a></div><span class="mu">Después, en la app ZETA: <b>Abrir tanda</b> y elige el archivo .zeta que se ha bajado.</span></div>`;
+
+// ---------------------------------------------------------------- vistas
+function ir() {
+  const vh = location.hash.slice(1).split('/')[0];
+  if (APP && !DEMO && (vh === 'archivos' || !DIA)) {   // app sin tandas abiertas: sus pantallas propias
+    document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === vh));
+    if (vh === 'archivos') vArchivosApp(); else if (vh === 'licencias') vLicencias(); else vAppVacia();
+    window.scrollTo(0, 0); return;
+  }
+  const h = location.hash.slice(1).split('/'); st.vista = h[0] || 'dia';
+  if (h[1] !== undefined && h[1] !== '') st.t = Math.min(+h[1] || 0, DIA.tandas.length - 1);
+  if (h[2] !== undefined) st.v = +h[2];
+  if (h[3] !== undefined) st.j = +h[3] || 0;
+  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === (st.vista === 'curva' || st.vista === 'repe' ? 'vuelta' : st.vista)));
+  if (st.vista === 'licencias') { vLicencias(); window.scrollTo(0, 0); return; }
+  if (!DIA || !DIA.tandas.length) { $('#app').innerHTML = '<div class="empty">No hay vueltas completas en este día.</div>' + LIC_LINK; return; }
+  if (st.vista === 'curva' || st.vista === 'repe') { st.vz = {z:1, x:0, y:0}; st.cur = 0.5; }
+  const f = {dia:vDia, tanda:vTanda, vuelta:vVuelta, curva:vCurva, comparar:vComparar, archivos:vArchivos, licencias:vLicencias, repe:vRepe}[st.vista] || vDia;
+  f(); window.scrollTo(0, 0);
+  if (!APP && !DEMO && st.vista === 'dia') $('#app').insertAdjacentHTML('afterbegin', '<a href="#archivos" class="card" style="display:block;margin-top:10px;font-size:13px;color:inherit;text-decoration:none">📲 <b>¿Te vas?</b> Guarda las tandas en el móvil y míralas luego sin la pantalla ›</a>');
+  const ep = $('#estado'); if (ep && !DEMO) { if (DIA.sim && DIA.sim.length) { ep.className = 'pill demo'; ep.textContent = (APP ? 'En este móvil' : 'Pantalla ZETA') + ' · OJO: hay datos de prueba'; } else if (ep.classList.contains('demo')) { ep.className = 'pill'; ep.innerHTML = estadoTxt(); } }
+  if (DIA.sim && DIA.sim.length) $('#app').insertAdjacentHTML('afterbegin', `<div class="card warn" style="margin-top:10px;font-size:13px;line-height:1.4"><b>Ojo: no todo es real en este día.</b><br>${DIA.sim.map(esc).join('<br>')}</div>`);   // nunca datos de prueba como si fueran reales
+}
+window.addEventListener('hashchange', ir);
+const vueltaSel = () => { const S = DIA.tandas[st.t]; return S.laps.find((V) => V.n === st.v) || S.best; };
+const colSec = (v, b) => v <= b + 0.001 ? COL.pu2 : (v - b >= 0.5 ? COL.ye : '#e6e9ee');
+
+// Resumen de una tanda: duración y distancia de todo lo grabado; media de las vueltas completas; y los trozos sin vuelta
+// completa del principio (salida de boxes) y del final (entrada), que se enseñan aparte y no cuentan para nada.
+function resumenTanda(S) {
+  const n = S.n, L = S.laps, okT = (i) => isFinite(S.t[i]);
+  let a = 0, b = n - 1; while (a < b && !okT(a)) a++; while (b > a && !okT(b)) b--;
+  const trozo = (i0, i1) => {
+    if (i1 - i0 < 2 || S.dist[i1] - S.dist[i0] < 150) return null;   // menos de 150 m: no se enseña
+    let vm = 0; for (let i = i0; i <= i1; i++) if (S.kmh[i] > vm) vm = S.kmh[i];
+    return {t: S.t[i1] - S.t[i0], km: (S.dist[i1] - S.dist[i0]) / 1000, vmax: vm};
+  };
+  const tot = L.reduce((x, V) => x + V.t, 0), len = L.reduce((x, V) => x + V.len, 0);
+  const R = {dur: S.t[b] - S.t[a], km: (S.dist[n - 1] || 0) / 1000, media: L.length ? tot / L.length : NaN, vmed: tot > 0 ? len / tot * 3.6 : NaN,
+    vmax: Math.max(...L.map((V) => V.vmax)), ult: L[L.length - 1], sal: L.length ? trozo(a, L[0].i0) : null, ent: L.length ? trozo(L[L.length - 1].i1, b) : null};
+  R.inc = (R.sal ? 1 : 0) + (R.ent ? 1 : 0);
+  return R;
+}
+function vDia() {
+  const D = DIA, B = D.best, tot = D.laps.reduce((a, V) => a + V.t, 0), vmax = Math.max(...D.laps.map((V) => V.vmax));
+  const av = D.laps.reduce((a, V) => a + V.avisos, 0);
+  let h = `<h1>${esc(D.circuito)}</h1><div class="mu" style="font-size:13px">${esc(D.fecha)} · ${D.tandas.length} tandas · ${D.laps.length} vueltas · ${Math.round(tot / 60)} min en pista</div>`;
+  if (!DEMO && DIAS.length > 1) h += `<div style="margin-top:10px"><select id="selDia">${DIAS.map((d, i) => `<option value="${i}" ${i === D.i ? 'selected' : ''}>${d.k.replace(/^(\d{4})(\d\d)(\d\d)$/, '$3/$2/$1')} · ${d.files.length} tandas</option>`).join('')}</select></div>`;
+  h += `<a class="card" href="#vuelta/${B.tk}/${B.n}" style="display:block;margin-top:12px;color:inherit;text-decoration:none">
+    <div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em">MEJOR VUELTA DEL DÍA · TANDA ${B.tk + 1} · V${B.n}</div>
+    <div class="row" style="margin-top:4px"><div class="big n">${fmtV(B.t)}</div><div class="sp"></div><canvas id="mini" style="width:110px;height:80px"></canvas></div>
+    <div style="font-size:13px;color:${COL.pu2};margin-top:6px">Vuelta óptima <b class="n">${fmtV(D.optima)}</b> · te faltan ${(B.t - D.optima).toFixed(2).replace('.', ',')} s</div>
+    <div class="mu" style="font-size:11px;margin-top:2px">La óptima junta tus mejores tramos del día (uno por curva).</div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="st"><div class="k">Vel. máx</div><div class="v n">${Math.round(vmax)} <small>km/h</small></div></div>
+      <div class="st"><div class="k">Constancia</div><div class="v n">${isFinite(D.cons) ? D.cons.toFixed(2).replace('.', ',') : '—'} <small>s</small></div><div style="font-size:11px;font-weight:600;color:${consTxt(D.cons)[1]}">${consTxt(D.cons)[0]}</div></div>
+      <div class="st"><div class="k">Avisos</div><div class="v n" style="color:${av ? '#ffb44d' : 'inherit'}">${av}</div></div>
+    </div></a>`;
+  const ops = oportunidades(B);
+  h += `<h2>Dónde mejorar</h2><div class="mu" style="font-size:12px;margin:-2px 2px 8px">Tu mejor vuelta, curva a curva, contra lo mejor que hiciste en el día en esa curva.</div>`;
+  if (!ops.length) h += `<div class="card mu">Tu mejor vuelta ya es tu vuelta óptima: no hay curva en la que hayas ido más rápido otra vez.</div>`;
+  ops.forEach((p, i) => {
+    const fr = Math.abs(p.fr) < 3 ? 'Igual que tu mejor' : `${Math.round(Math.abs(p.fr))} m ${p.fr > 0 ? 'antes' : 'después'}`;
+    h += `<a class="card op" href="#curva/${B.tk}/${B.n}/${p.j}" data-op="${i}"><canvas id="op${i}" style="width:76px;height:60px;flex:none"></canvas><div style="flex:1;min-width:0">
+      <div class="row"><b>Curva ${p.j + 1}</b><span class="sp"></span><b class="n" style="color:#ffb44d">${fmtP(p.perd)} s</b></div>
+      <div style="font-weight:700;color:${COL.ac};margin:2px 0 6px">${p.titulo}</div>
+      <div class="opl"><span>Empiezas a frenar</span><b class="n">${fr}</b></div>
+      <div class="opl"><span>Paso por curva</span><b class="n">${Math.round(p.x.vmin)} km/h <span class="mu" style="font-weight:500">· mejor ${Math.round(p.y.vmin)}</span></b></div>
+      <div class="opl"><span>Salida</span><b class="n">${Math.round(p.x.sal)} km/h <span class="mu" style="font-weight:500">· mejor ${Math.round(p.y.sal)}</span></b></div>
+      <div class="mu" style="font-size:11px;margin-top:4px">Tu mejor en esta curva: V${p.R.n} de la tanda ${p.R.tk + 1}. Toca para verla sobre la foto.</div></div></a>`;
+  });
+  h += `<h2>Cómo has ido mejorando</h2><div class="card"><canvas id="prog" class="cv" style="height:150px"></canvas><div class="leg"><span><i style="background:${COL.ac}"></i>Cada vuelta</span><span><i style="background:${COL.pu}"></i>Mejor del día</span></div></div>`;
+  h += `<h2>Tandas</h2>`;
+  D.tandas.forEach((S, k) => {
+    h += `<a class="card ses" href="#tanda/${k}" style="color:inherit;text-decoration:none"><canvas id="tm${k}" style="width:64px;height:48px;flex:none"></canvas>
+      <div style="flex:1;min-width:0"><div style="font-weight:700">Tanda ${k + 1} <span class="mu" style="font-weight:500">· ${esc(hora(S.inicio))} · ${S.laps.length} vueltas</span></div>
+      <div class="mu" style="font-size:13px;margin-top:2px">Mejor <b class="n" style="color:var(--tx)">${fmtV(S.best.t)}</b> · óptima ${fmtV(S.optima)}</div></div>
+      ${S.best === B ? '<span class="tag">MEJOR</span>' : ''}<span class="mu" style="font-size:20px">›</span></a>`;
+  });
+  h += `<h2>Sensores del día</h2><div class="card scroll" style="padding:6px 0"><table class="lt"><thead><tr><th>VALOR</th><th>MÍN</th><th>MÁX</th><th>AVISOS</th></tr></thead><tbody>`;
+  for (let c = 0; c < 9; c++) {
+    const mn = Math.min(...D.laps.map((V) => V.mn[c]).filter(isFinite)), mx = Math.max(...D.laps.map((V) => V.mx[c]).filter(isFinite));
+    if (!isFinite(mn)) continue;
+    const al = D.laps.reduce((a, V) => a + (V.al[c] ? 1 : 0), 0);
+    h += `<tr><td>${CHL[c]}</td><td class="n">${fmtC(c, mn)}</td><td class="n">${fmtC(c, mx)} <span class="mu" style="font-size:11px">${CHU[c]}</span></td><td class="n" style="color:${al ? '#ffb44d' : 'var(--mu)'}">${al ? al + ' vta' : '—'}</td></tr>`;
+  }
+  h += `</tbody></table></div>` + LIC_LINK;
+  $('#app').innerHTML = h;
+  if ($('#selDia')) $('#selDia').onchange = async (e) => { await abrirDia(+e.target.value); location.hash = '#dia'; ir(); };
+  mapa($('#mini'), B, {mini:true});
+  ops.forEach((p, i) => mapa($('#op' + i), B, {mini:true, gris:true, tramo:p.j}));
+  document.querySelectorAll('[data-op]').forEach((a) => a.onclick = () => { const p = ops[+a.dataset.op]; st.A = B; st.B = p.R; st.cur = (D.kb[p.j] + D.kb[p.j + 1]) / 2 / NS; });
+  D.tandas.forEach((S, k) => mapa($('#tm' + k), S.best, {mini:true, gris:true}));
+  progreso($('#prog'));
+}
+function vTanda() {
+  const S = DIA.tandas[st.t], B = S.best;
+  let h = `<div class="seg" style="margin-top:12px">${DIA.tandas.map((x, k) => `<button class="${k === st.t ? 'on' : ''}" data-t="${k}">Tanda ${k + 1}</button>`).join('')}</div>`;
+  h += `<a class="card" href="#vuelta/${st.t}/${B.n}" style="display:block;margin-top:12px;color:inherit;text-decoration:none">
+    <div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em">MEJOR VUELTA · V${B.n} · ${esc(hora(S.inicio))}</div>
+    <div class="big n" style="margin-top:4px">${fmtV(B.t)}</div>
+    <div style="font-size:12px;color:${COL.pu2};margin-top:4px">Óptima de la tanda ${fmtV(S.optima)} · te faltan ${(B.t - S.optima).toFixed(2).replace('.', ',')} s</div>
+    <div style="font-size:12px;margin-top:4px"><span class="mu">Constancia: tus 3 mejores en</span> <b class="n">${isFinite(S.cons) ? S.cons.toFixed(2).replace('.', ',') + ' s' : '—'}</b> · <b style="color:${consTxt(S.cons)[1]}">${consTxt(S.cons)[0]}</b></div></a>`;
+  const R = resumenTanda(S), f1 = (v, d) => isFinite(v) ? v.toFixed(d).replace('.', ',') : '—';
+  h += `<h2>Resumen de la tanda</h2><div class="card"><div class="grid g3">
+    <div class="st"><div class="k">Duración</div><div class="v n">${R.dur >= 60 ? Math.round(R.dur / 60) : '<1'} <small>min</small></div></div>
+    <div class="st"><div class="k">Distancia</div><div class="v n">${f1(R.km, 1)} <small>km</small></div></div>
+    <div class="st"><div class="k">Vueltas</div><div class="v n">${S.laps.length}${R.inc ? ` <small>+${R.inc} inc.</small>` : ''}</div></div>
+    <div class="st"><div class="k">Tiempo medio</div><div class="v n" style="font-size:18px">${fmtV(R.media)}</div></div>
+    <div class="st"><div class="k">Vel. media</div><div class="v n">${f1(R.vmed, 0)} <small>km/h</small></div></div>
+    <div class="st"><div class="k">Vel. máx</div><div class="v n">${f1(R.vmax, 0)} <small>km/h</small></div></div></div>
+    <div class="mu" style="font-size:11px;margin-top:8px">Tiempo y velocidad media de ${S.laps.length === 1 ? 'la vuelta completa' : `las ${S.laps.length} vueltas completas`}. Última vuelta: <b class="n" style="color:var(--tx)">V${R.ult.n} · ${fmtV(R.ult.t)}</b>.</div></div>`;
+  h += `<h2>Vueltas</h2><div class="card scroll" style="padding:4px 0 8px"><table class="lt"><thead><tr><th>VTA</th><th>TIEMPO</th><th>S1</th><th>S2</th><th>S3</th><th>V. MÁX</th></tr></thead><tbody>`;
+  const filaInc = (q, nom) => q ? `<tr class="inc"><td>${nom}</td><td class="n">${fmtV(q.t)}</td><td colspan="3">incompleta · no cuenta</td><td class="n">${Math.round(q.vmax)}</td></tr>` : '';
+  h += filaInc(R.sal, 'Salida');
+  for (const V of S.laps) {
+    h += `<tr class="${V === B ? 'best' : ''}" data-n="${V.n}"><td>V${V.n}${V.avisos ? ' <span style="color:#ffb44d">●</span>' : ''}${V === R.ult && S.laps.length > 1 ? ' <span class="mu" style="font-size:10px">ÚLT.</span>' : ''}</td><td class="n" style="font-weight:700;color:${V === B ? COL.ac : 'inherit'}">${fmtV(V.t)}</td>
+      ${V.s.map((s, q) => `<td class="n" style="color:${colSec(s, S.bs[q])}">${fmtS(s)}</td>`).join('')}<td class="n">${Math.round(V.vmax)}</td></tr>`;
+  }
+  h += filaInc(R.ent, 'Entrada');
+  h += `</tbody></table><div class="leg" style="padding:0 12px"><span><i style="background:${COL.pu}"></i>Mejor sector de la tanda</span><span><i style="background:${COL.ye}"></i>+0,5 s o más</span><span><span style="color:#ffb44d">●</span> Vuelta con aviso</span></div></div>`;
+  h += `<h2>Sensores por vuelta</h2><div class="mu" style="font-size:12px;margin:-2px 2px 8px">Elige un valor. Un punto naranja en el botón = esa medida dio algún aviso.</div><div class="chips" id="chips"></div><div class="card" id="sens" style="margin-top:8px"></div>`;
+  $('#app').innerHTML = h;
+  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { location.hash = '#tanda/' + b.dataset.t; });
+  document.querySelectorAll('tr[data-n]').forEach((r) => r.onclick = () => { location.hash = `#vuelta/${st.t}/${r.dataset.n}`; });
+  chips($('#chips'), S, () => sensVueltas($('#sens'), S), true);
+  sensVueltas($('#sens'), S);
+}
+function vVuelta() {
+  const S = DIA.tandas[st.t], V = vueltaSel(), o = serie(V), i = S.laps.indexOf(V);
+  const prev = S.laps[i - 1], next = S.laps[i + 1];
+  let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#tanda/${st.t}">‹ Tanda ${st.t + 1}</a><div class="sp" style="text-align:center;font-weight:700">Vuelta ${V.n} <span class="mu" style="font-weight:500">de ${S.laps.length}</span></div>
+    <a class="btn" ${prev ? `href="#vuelta/${st.t}/${prev.n}"` : 'style="opacity:.3"'} aria-label="Vuelta anterior">‹</a><a class="btn" ${next ? `href="#vuelta/${st.t}/${next.n}"` : 'style="opacity:.3"'} aria-label="Vuelta siguiente">›</a></div>`;
+  h += `<div class="row" style="margin-top:8px;align-items:flex-end"><div class="big n">${fmtV(V.t)}</div><div style="padding-bottom:4px">${V === DIA.best ? '<span class="tag">MEJOR DEL DÍA</span><br>' : V === S.best ? '<span class="tag">MEJOR DE LA TANDA</span><br>' : ''}<span style="font-size:12px;color:${COL.pu2}">+${(V.t - DIA.optima).toFixed(2).replace('.', ',')} s sobre la óptima del día</span></div></div>`;
+  h += `<div class="seg" style="margin-top:12px"><button data-m="sec" class="${st.mapa === 'sec' ? 'on' : ''}">Sectores</button><button data-m="tra" class="${st.mapa === 'tra' ? 'on' : ''}">Curvas</button><button data-m="vel" class="${st.mapa === 'vel' ? 'on' : ''}">Velocidad</button><button data-m="fre" class="${st.mapa === 'fre' ? 'on' : ''}">Frenada</button><button data-m="vs" class="${st.mapa === 'vs' ? 'on' : ''}">Vueltas</button></div>`;
+  if (st.pkV !== V) { st.pk = -1; st.pkV = V; }   // otra vuelta: sin punto tocado
+  const R = V === DIA.best ? segunda(V) : DIA.best, nomR = R === V ? '' : (V === DIA.best ? 'tu 2ª mejor vuelta real' : 'tu mejor vuelta real') + ` (T${R.tk + 1}·V${R.n})`;
+  if (!st.vsUser) st.vs = R !== V ? [R] : [];   // hasta que elija él: esta vuelta contra la mejor real (o la 2ª si esta es la mejor)
+  const vs = st.vs.filter((x) => x !== V && DIA.laps.includes(x)).slice(0, 6), COLV = [COL.pu, COL.bl, COL.gr, '#ff6fae', '#3fd0d8', COL.ye], nomV = (x) => `T${x.tk + 1}·V${x.n}`;
+  if (st.mapa === 'vs') h += `<div class="mu" style="font-size:12px;margin:10px 2px 6px">Elige las vueltas que quieres ver a la vez (hasta 6 además de esta):</div><div class="chips" id="vsc"></div>`;
+  h += `<div class="card" style="margin-top:10px;padding:8px"><canvas id="mapa" style="height:340px"></canvas><div class="leg" id="leg" style="padding:0 6px"></div></div>`;
+  h += `<div class="card" id="pt" style="margin-top:10px"></div>`;
+  h += `<a class="btn pri" href="#repe/${st.t}/${V.n}" style="display:flex;margin-top:10px;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 4l13 8-13 8z" fill="#111"/></svg>Ver la repetición de esta vuelta</a>`;
+  h += `<div class="grid g3" style="margin-top:10px">${V.s.map((s, q) => { const b = DIA.bs[q], d = s - b, c = d <= 0.001 ? COL.pu : COL.ye;
+    return `<div class="st sc" style="--bar:${c}"><div class="k" style="font-weight:600">SECTOR ${q + 1}</div><div class="v n">${fmtS(s)}</div><div style="font-size:12px;font-weight:600;color:${d <= 0.001 ? COL.pu2 : COL.ye}">${d <= 0.001 ? 'MEJOR DEL DÍA' : fmtD(d) + ' s'}</div></div>`; }).join('')}</div>`;
+  h += `<h2>Curva a curva <span class="mu" style="font-size:12px;font-weight:500">· toca una para verla de cerca</span></h2><div class="card scroll" style="padding:4px 0 8px"><table class="lt"><thead><tr><th>CURVA</th><th>TRAMO</th><th>VS MEJOR</th><th>V. MÍN</th><th>MARCHA</th></tr></thead><tbody>${(DIA.kb ? V.tr : []).map((t, j) => { const d = t - DIA.btr[j], x = enTramo(V, j);
+    return `<tr style="cursor:pointer" onclick="location.hash='#curva/${st.t}/${V.n}/${j}'"><td>C${j + 1}</td><td class="n">${fmtS(t)}</td><td class="n" style="color:${d <= 0.005 ? COL.pu2 : d >= 0.2 ? COL.rd : COL.ye}">${d <= 0.005 ? 'MEJOR' : fmtP(d)}</td><td class="n">${Math.round(x.vmin)} <span class="mu" style="font-size:11px">km/h</span></td><td class="n">${isFinite(x.gmin) ? x.gmin + 'ª' : '—'}</td></tr>`; }).join('')}</tbody></table>
+    <div class="leg" style="padding:0 12px"><span><i style="background:${COL.pu}"></i>Tu mejor del día</span><span><i style="background:${COL.ye}"></i>Hasta 0,2 s</span><span><i style="background:${COL.rd}"></i>0,2 s o más</span></div></div>`;
+  { const G = gfuerzas(V); h += `<h2>Fuerzas G</h2><div class="grid g3"><div class="st"><div class="k">Frenada máx</div><div class="v n">${G.fr.toFixed(2)} <small>G</small></div></div><div class="st"><div class="k">Aceleración máx</div><div class="v n">${G.ac.toFixed(2)} <small>G</small></div></div><div class="st"><div class="k">En curva máx</div><div class="v n">${G.la.toFixed(2)} <small>G</small></div></div></div><div class="mu" style="font-size:11px;margin:6px 2px 0">Aproximadas: se calculan con la velocidad y el rumbo del GPS, no con un acelerómetro.</div>`; }
+  h += `<h2>Sensores en esta vuelta</h2><div class="grid g3">`;
+  for (let c = 0; c < 9; c++) {
+    if (!isFinite(V.mx[c])) continue;
+    const useMin = c === 3 || c === 4 || c === 7, val = useMin ? V.mn[c] : V.mx[c], al = V.al[c] > 0;
+    h += `<div class="st ${al ? 'warn' : ''}"><div class="k" style="${al ? 'color:#ffb44d;font-weight:600' : ''}">${CHL[c]}${al ? ' · aviso' : ''}</div><div class="v n">${fmtC(c, val)} <small>${CHU[c]} ${useMin ? 'mín' : 'máx'}</small></div></div>`;
+  }
+  h += `</div><h2>Velocidad en la vuelta</h2><div class="card"><canvas id="vel" class="cv" style="height:130px"></canvas></div>`;
+  $('#app').innerHTML = h;
+  document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { st.mapa = b.dataset.m; vVuelta(); });
+  const leg = {tra:`<span><i style="background:${COL.pu}"></i>Tu mejor del día</span><span><i style="background:${COL.ye}"></i>Hasta 0,2 s</span><span><i style="background:${COL.rd}"></i>0,2 s o más</span>`, sec:`<span><i style="background:${COL.pu}"></i>Mejor del día</span><span><i style="background:${COL.ye}"></i>Más lento</span><span>C1 92 = km/h mínimos</span>`,
+    vel:`<span><i style="background:#3b82f6"></i>Lento</span><span><i style="background:${COL.gr}"></i></span><span><i style="background:${COL.ye}"></i></span><span><i style="background:${COL.rd}"></i>Rápido</span>`,
+    fre:`<span><i style="background:${COL.rd}"></i>Frenando</span><span><i style="background:${COL.gr}"></i>Acelerando</span><span><i style="background:#d9dde3"></i>Mantiene o levanta el pie</span><span><i style="background:${COL.rd};border-radius:50%;box-shadow:0 0 0 1.5px #fff"></i>Empieza a frenar</span><span><i style="background:#fff;border-radius:50%"></i>Punto más lento</span><span style="flex-basis:100%">Sale de cómo cambia la velocidad del GPS: no hay sensor de los pedales.</span>`,
+    vs:`<span><i style="background:${COL.ac}"></i>Esta (${nomV(V)} ${fmtV(V.t)})</span>${vs.map((x, i) => `<span><i style="background:${COLV[i]}"></i>${nomV(x)} ${fmtV(x.t)}</span>`).join('')}<span style="flex-basis:100%">Cada línea es el GPS real de esa vuelta. Si se separan menos de unos ${GPS_ERR} m, puede ser el error del GPS.</span>`}[st.mapa];
+  const conSat = V.S.geo && !DEMO;
+  $('#leg').innerHTML = leg + `<span style="flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:4px">${conSat ? `<button id="satB" style="height:28px;padding:0 12px;border-radius:14px;white-space:nowrap;background:${st.sat ? 'rgba(255,162,31,.18)' : 'var(--c1)'};color:${st.sat ? COL.ac : 'var(--tx)'};font-size:12px;font-weight:600">Satélite ${st.sat ? 'sí' : 'no'}</button>${botonIdeal()}` : ''}<span style="flex-basis:100%">Doble toque o dos dedos para acercar</span>${notaMapa(conSat)}</span>`;
+  const sb = $('#satB'); if (sb) sb.onclick = () => { st.sat = !st.sat; vVuelta(); };
+  const ib = $('#idB'); if (ib) ib.onclick = () => { st.ideal = !st.ideal; vVuelta(); };
+  // fase 2: tocar el mapa (o deslizar por la gráfica de velocidad) enseña lo que grabó la pantalla en ese punto
+  const otras = st.mapa === 'vs' ? vs.map(serie) : null;
+  const pinta = () => { $('#pt').innerHTML = puntoHTML(V, o, R, nomR, st.mapa === 'vs' ? vs : null, COLV, nomV); const x = $('#ptX'); if (x) x.onclick = () => { st.pk = -1; mapa($('#mapa'), V, opM); pinta(); }; };
+  let listo = false, dibG = null;
+  const opM = {modo:st.mapa, punto:true, otras, colOtras:COLV, alToque:(k) => { st.pk = k; if (k >= 0) { st.cur = k / NS; dibG(); } else { mapa($('#mapa'), V, opM); pinta(); } }};
+  if (st.mapa === 'vs') {
+    const L = DIA.laps.filter((x) => x !== V).sort((a, b) => a.tk - b.tk || a.n - b.n), el = $('#vsc');
+    el.innerHTML = L.map((x) => { const i = vs.indexOf(x); return `<button class="chip ${i >= 0 ? 'on' : ''}" data-l="${DIA.laps.indexOf(x)}"><i style="background:${i >= 0 ? COLV[i] : '#4a515c'};margin:0 6px 0 0"></i>${nomV(x)} ${fmtV(x.t)}${x === DIA.best ? ' ★' : ''}</button>`; }).join('') || '<span class="mu" style="font-size:12px">No hay más vueltas este día.</span>';
+    el.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { const x = DIA.laps[+b.dataset.l], i = vs.indexOf(x); if (i >= 0) vs.splice(i, 1); else if (vs.length < 6) vs.push(x); st.vs = vs; st.vsUser = true; vVuelta(); });
+  }
+  mapa($('#mapa'), V, opM);
+  dibG = graficas([{id:'vel', series:[...(otras || []).map((oo, i) => ({a:oo.v, c:COLV[i]})), {a:o.v, c:COL.ac}], lo:0, label:'km/h', bandas:o.sec}], (fr) => { if (!listo) return; st.pk = Math.round(fr * NS); mapa($('#mapa'), V, opM); pinta(); });
+  pinta(); listo = true;
+}
+// Lo que grabó la pantalla en el punto tocado (st.pk). Con varias vueltas: una fila por vuelta en ese mismo punto de la vuelta.
+function puntoHTML(V, o, R, nomR, vs, COLV, nomV) {
+  if (st.pk < 0) return `<div class="mu" style="font-size:13px;line-height:1.4">Toca la línea del mapa, o desliza el dedo por la gráfica de velocidad de abajo, para ver ${vs ? 'cómo iba cada vuelta' : 'la velocidad, la marcha, el tiempo y los sensores'} en ese punto.</div>`;
+  const k = st.pk, d = Math.round(V.len * k / NS), gm = (x) => isFinite(x) ? x + 'ª' : '—';
+  let h = `<div class="row"><b>En este punto</b><span class="sp"></span><span class="mu n" style="font-size:12px">${d} m de ${Math.round(V.len)} m</span><button id="ptX" aria-label="Quitar el punto" style="width:30px;height:30px;border-radius:15px;background:var(--c1);color:var(--tx)">✕</button></div>`;
+  if (vs) {
+    h += `<div class="scroll" style="margin-top:6px"><table class="lt"><thead><tr><th>VUELTA</th><th>KM/H</th><th>MARCHA</th><th>TIEMPO</th><th>DIF.</th></tr></thead><tbody>`;
+    [V, ...vs].forEach((x, i) => { const s = serie(x), dt = s.t[k] - o.t[k];
+      h += `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${i ? COLV[i - 1] : COL.ac}"></i>${nomV(x)}</td><td class="n">${Math.round(s.v[k])}</td><td class="n">${gm(s.g[k])}</td><td class="n">${fmtV(s.t[k])}</td><td class="n" style="color:${i ? (dt >= 0 ? COL.rd : COL.gr) : 'inherit'}">${i ? fmtD(dt) + ' s' : '—'}</td></tr>`; });
+    h += `</tbody></table></div><div class="mu" style="font-size:11px;margin-top:6px">«Tiempo» = lo que llevaba de vuelta al pasar por aquí. «Dif.» es contra esta vuelta: rojo = iba más lenta; verde = más rápida.</div>`;
+    return h;
+  }
+  const gl = o.gl[k], fa = o.fase[k], faT = fa < 0 ? `Frenando · ${Math.abs(gl).toFixed(1).replace('.', ',')} G` : fa > 0 ? `Acelerando · ${gl.toFixed(2).replace('.', ',')} G` : 'Mantiene o levanta el pie';
+  h += `<div class="ro" style="margin-top:6px"><div><b class="n" style="color:${COL.ac}">${Math.round(o.v[k])}</b><div class="mu" style="font-size:10px">km/h</div></div><div><b class="n">${gm(o.g[k])}</b><div class="mu" style="font-size:10px">marcha</div></div><div><b class="n">${isFinite(o.rpm[k]) ? Math.round(o.rpm[k]) : '—'}</b><div class="mu" style="font-size:10px">rpm</div></div><div><b class="n">${fmtV(o.t[k])}</b><div class="mu" style="font-size:10px">de vuelta</div></div></div>`;
+  h += `<div style="font-size:12px;margin-top:6px;color:${fa < 0 ? COL.rd : fa > 0 ? COL.gr : 'var(--mu)'};font-weight:600">${faT}</div>`;
+  if (R && R !== V) { const dt = o.t[k] - serie(R).t[k]; h += `<div style="font-size:13px;margin-top:4px"><b class="n" style="color:${dt <= 0 ? COL.gr : COL.rd}">${fmtD(dt)} s</b> <span class="mu">contra ${nomR} en este punto</span></div>`; }
+  const sen = [...Array(9).keys()].filter((c) => isFinite(o.ch[c][k]));
+  if (sen.length) h += `<div class="grid g3" style="margin-top:8px">${sen.map((c) => { const v = o.ch[c][k], L = V.S.alarma[c] || {}, mal = (isFinite(L.lo) && v < L.lo) || (isFinite(L.hi) && v > L.hi);
+    return `<div class="st ${mal ? 'warn' : ''}" style="padding:8px 10px"><div class="k" style="font-size:11px">${CHL[c]}</div><div class="n" style="font-size:16px;font-weight:700">${fmtC(c, v)} <small class="mu" style="font-size:11px">${CHU[c]}</small></div></div>`; }).join('')}</div>`;
+  h += `<div class="mu" style="font-size:11px;margin-top:6px">Datos grabados por la pantalla al pasar por aquí. La posición tiene el error del GPS (unos ±${GPS_ERR} m).</div>`;
+  return h;
+}
+function botonIdeal() { return `<button id="idB" style="height:28px;padding:0 12px;border-radius:14px;background:${st.ideal ? 'rgba(255,255,255,.14)' : 'var(--c1)'};color:var(--tx);font-size:12px;font-weight:600;white-space:nowrap"><i style="display:inline-block;width:16px;height:0;border-top:2px dashed #fff;border-radius:0;margin-right:7px;vertical-align:middle;opacity:${st.ideal ? 1 : .5}"></i>Línea de referencia ${st.ideal ? 'sí' : 'no'}</button>`; }
+// Aviso de lo que es cada línea (MODULO_CIRCUITOS.md §5). GPS_ERR: error típico del GPS que lleva (NEO-6M: unos ±5 m, estimado de la ficha de u-blox).
+const GPS_ERR = 5;
+function notaMapa(conRef) { return `<span class="mu" style="flex-basis:100%;font-size:11px;line-height:1.35">Tu línea es la del GPS (error de unos ±${GPS_ERR} m): vale para la forma, la velocidad y los tiempos, no para saber el sitio exacto en el carril.${conRef ? ' La línea de referencia la calcula ZETA con la foto (la que menos curva entre los bordes): no es una trazada oficial.' : ''}</span>`; }
+function vCurva() {
+  const S = DIA.tandas[st.t], V = vueltaSel(); if (!DIA.kb || !V) { vVuelta(); return; }
+  const j = Math.max(0, Math.min(DIA.ntr - 1, st.j)), k0 = DIA.kb[j], k1 = DIA.kb[j + 1];
+  let R = DIA.btrV[j]; if (R === V) R = DIA.laps.filter((q) => q !== V).sort((a, b) => a.tr[j] - b.tr[j])[0] || null;   // si aqui eres el mejor, contra la siguiente mejor
+  const x = enTramo(V, j), a = serie(V), m = V.len / NS;
+  const y = R ? enTramo(R, j) : null, b = R ? serie(R) : null, mR = R ? R.len / NS : 0, d = R ? V.tr[j] - R.tr[j] : 0, nomR = R ? `V${R.n}` + (DIA.tandas.length > 1 ? ` (T${R.tk + 1})` : '') : '';
+  const f1 = (v) => v.toFixed(2).replace('.', ','), dF = (x.km - x.kf) * m, dFR = y ? (y.km - y.kf) * mR : 0;
+  let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#vuelta/${st.t}/${V.n}">‹ Vuelta ${V.n}</a><div class="sp" style="text-align:center;font-weight:800;font-size:17px">Curva ${j + 1} <span class="mu" style="font-weight:500">de ${DIA.ntr}</span></div>
+    <a class="btn" ${j > 0 ? `href="#curva/${st.t}/${V.n}/${j - 1}"` : 'style="opacity:.3"'} aria-label="Curva anterior">‹</a><a class="btn" ${j < DIA.ntr - 1 ? `href="#curva/${st.t}/${V.n}/${j + 1}"` : 'style="opacity:.3"'} aria-label="Curva siguiente">›</a></div>`;
+  const tag = !R ? '' : d > 0.005 ? `<span class="tag" style="background:rgba(255,90,90,.18);color:${COL.rd}">PIERDES ${f1(d)} s</span>` : `<span class="tag" style="background:rgba(47,210,122,.16);color:${COL.gr}">GANAS ${f1(-d)} s</span>`;
+  h += `<div class="row" style="margin-top:8px"><span class="mu" style="font-weight:600">${esc(DIA.circuito)} · vuelta ${V.n} contra ${R ? nomR : '—'}</span><span class="sp"></span>${tag}</div>`;
+  h += `<div class="card" style="margin-top:10px;padding:8px"><canvas id="cmapa" style="height:380px"></canvas><div class="leg" style="padding:0 6px"><span><i style="background:${COL.ac}"></i>Esta vuelta (V${V.n})</span>${R ? `<span><i style="background:${COL.pu}"></i>${R === DIA.btrV[j] ? 'Tu mejor aquí' : 'Referencia'} (${nomR})</span>` : ''}
+    <span style="flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:4px">${V.S.geo && !DEMO ? botonIdeal() : ''}<span>Dos dedos o doble toque para acercar</span>${notaMapa(V.S.geo && !DEMO)}</span></div></div>`;
+  if (R) {   // que hacer: lo que mas tiempo te quita en esta curva
+    const df = dF >= 3 && dFR >= 3 ? dF - dFR : 0, dv = y.vmin - x.vmin, ds = y.sal - x.sal, sc = [Math.max(0, df) / 8, Math.max(0, dv) / 3, Math.max(0, ds) / 3, Math.max(0, -df) / 8], top = sc.indexOf(Math.max(...sc));
+    const tit = d <= 0.005 ? 'Aquí vas mejor que en ' + nomR : sc[top] < 0.4 ? 'Busca una línea más limpia' : ['Frena más tarde', 'Pasa más rápido por el vértice', 'Sal con más velocidad', 'Frenas demasiado tarde'][top];
+    const fr = [];
+    if (Math.abs(df) >= 3 && dF >= 3 && dFR >= 3) fr.push(`frenas ${Math.round(Math.abs(df))} m ${df > 0 ? 'antes' : 'más tarde'} que en ${nomR}`);
+    if (Math.abs(dv) >= 2) fr.push(`pasas ${Math.round(Math.abs(dv))} km/h más ${dv > 0 ? 'lento' : 'rápido'} por el vértice`);
+    if (Math.abs(ds) >= 2) fr.push(`sales ${Math.round(Math.abs(ds))} km/h más ${ds > 0 ? 'lento' : 'rápido'}`);
+    const txt = (fr.length ? fr.join(', ').replace(/^./, (c) => c.toUpperCase()) + '. ' : '') + (d > 0.005 ? `Aquí pierdes ${f1(d)} s.` : `Aquí ganas ${f1(-d)} s.`);
+    h += `<div class="card row" style="margin-top:10px;gap:12px;align-items:flex-start"><div style="width:30px;height:30px;border-radius:15px;flex:none;background:rgba(255,162,31,.18);color:${COL.ac};display:flex;align-items:center;justify-content:center;font-weight:800">${d > 0.005 ? '!' : '✓'}</div><div><div style="font-weight:800;font-size:16px">${tit}</div><div class="mu" style="font-size:13px;margin-top:3px">${txt}</div></div></div>`;
+  }
+  const cmp = (v, r, u) => R ? `<div style="font-size:11px;font-weight:600;color:${COL.pu2}">${nomR.split(' ')[0]} ${r}${u}</div>` : '';
+  const g1 = x.gmin, rpmA = a.rpm[x.km];
+  h += `<div class="grid g3" style="margin-top:10px">
+    <div class="st"><div class="k">ENTRADA</div><div class="v n">${Math.round(x.vf)} <small>km/h</small></div>${cmp(0, y ? Math.round(y.vf) : '', '')}</div>
+    <div class="st"><div class="k">MÍNIMA</div><div class="v n">${Math.round(x.vmin)} <small>km/h</small></div>${cmp(0, y ? Math.round(y.vmin) : '', '')}</div>
+    <div class="st"><div class="k">SALIDA</div><div class="v n">${Math.round(x.sal)} <small>km/h</small></div>${cmp(0, y ? Math.round(y.sal) : '', '')}</div>
+    <div class="st"><div class="k">FRENAS A</div><div class="v n">${dF >= 3 ? Math.round(dF) + ' <small>m</small>' : '—'}</div>${cmp(0, dFR >= 3 ? Math.round(dFR) : '—', dFR >= 3 ? ' m' : '')}</div>
+    <div class="st"><div class="k">TIEMPO</div><div class="v n">${f1(V.tr[j])} <small>s</small></div>${R ? `<div style="font-size:11px;font-weight:700;color:${d > 0.005 ? COL.rd : COL.gr}">${d > 0 ? '+' : '−'}${f1(Math.abs(d))} s</div>` : ''}</div>
+    <div class="st"><div class="k">MARCHA</div><div class="v n">${isFinite(g1) ? g1 + 'ª' : '—'} <small>${isFinite(rpmA) ? Math.round(rpmA).toLocaleString('es-ES') + ' rpm' : ''}</small></div>${y && isFinite(y.gmin) ? cmp(0, y.gmin + 'ª', '') : ''}</div></div>
+    <div class="mu" style="font-size:11px;margin:6px 2px 0">«Frenas a» = metros antes del punto más lento de la curva. Datos del GPS: aproximados.</div>`;
+  h += `<div class="card" style="margin-top:10px;padding:10px 6px"><div class="row" style="padding:0 6px"><b>Velocidad en la curva</b><span class="sp"></span><span class="mu" style="font-size:12px">desliza el dedo</span></div>
+    <div id="cro" class="row" style="padding:2px 6px 0;font-size:13px;white-space:nowrap"></div><canvas id="cgV" class="cv" style="height:140px"></canvas><canvas id="cgD" class="cv" style="height:80px;margin-top:4px"></canvas></div>`;
+  const sens = [6, 0, 5, 8, 1, 3].filter((c) => isFinite(a.ch[c][x.km])).slice(0, 3);
+  if (sens.length) h += `<h2>En el punto más lento <span class="mu" style="font-size:12px;font-weight:500">· sensores del coche</span></h2><div class="grid g3">${sens.map((c) => `<div class="st"><div class="k">${CHL[c]}</div><div class="v n">${fmtC(c, a.ch[c][x.km])} <small>${CHU[c]}</small></div>${b && isFinite(b.ch[c][y.km]) ? `<div style="font-size:11px;font-weight:600;color:${COL.pu2}">${nomR.split(' ')[0]} ${fmtC(c, b.ch[c][y.km])}</div>` : ''}</div>`).join('')}</div>`;
+  $('#app').innerHTML = h;
+  const ib = $('#idB'); if (ib) ib.onclick = () => { st.ideal = !st.ideal; vCurva(); };
+  const n = k1 - k0, sl = (A) => Array.from(A.slice(k0, k1 + 1)), av = sl(a.v), bv = b ? sl(b.v) : [];
+  const dl = []; for (let k = k0; k <= k1; k++) dl.push(b ? (a.t[k] - a.t[k0]) - (b.t[k] - b.t[k0]) : NaN);
+  graficas([{id:'cgV', series:(b ? [{a:bv, c:COL.pu}] : []).concat([{a:av, c:COL.ac}]), label:'km/h'}, {id:'cgD', series:[{a:dl, c:COL.rd}], cero:true, label:'Diferencia (s)', fmt:(v) => (v > 0 ? '+' : '') + v.toFixed(2)}], (fr) => {
+    const q = Math.round(fr * n), k = k0 + q;
+    const dm = Math.round((k - x.km) * m);
+    $('#cro').innerHTML = `<span><b class="n" style="color:${COL.ac}">${Math.round(a.v[k])}</b>${b ? ` <span class="mu">·</span> <b class="n" style="color:${COL.pu2}">${Math.round(b.v[k])}</b>` : ''} <span class="mu">km/h</span></span><span class="sp"></span><span class="mu" style="font-size:12px">${dm === 0 ? 'punto más lento' : Math.abs(dm) + ' m ' + (dm < 0 ? 'antes del' : 'después del') + ' más lento'}</span>`;
+    mapa($('#cmapa'), V, {curva:j, ref:R, cur:k / NS});
+  });
+}
+function vComparar() {
+  if (!st.A) st.A = DIA.best; if (!st.B) st.B = segunda(st.A);
+  const A = st.A, B = st.B, opt = (sel) => DIA.laps.map((V, i) => `<option value="${i}" ${V === sel ? 'selected' : ''}>T${V.tk + 1} · V${V.n} · ${fmtV(V.t)}${V === DIA.best ? ' ★' : ''}</option>`).join('');
+  let h = `<h1>Comparar vueltas</h1><div class="grid g2" style="margin-top:8px">
+    <label><span style="font-size:12px;font-weight:700;color:${COL.ac}">● Vuelta A</span><select id="sA">${opt(A)}</select></label>
+    <label><span style="font-size:12px;font-weight:700;color:${COL.bl}">● Vuelta B</span><select id="sB">${opt(B)}</select></label></div>`;
+  h += `<div class="card row" style="margin-top:10px;gap:12px"><canvas id="cmap" style="width:110px;height:84px;flex:none"></canvas><div style="flex:1;min-width:0"><div id="ro0" class="mu" style="font-size:12px;font-weight:600"></div><div class="ro" id="ro" style="margin-top:4px"></div></div></div>`;
+  h += `<div class="mu" style="font-size:12px;margin:10px 2px 6px">Desliza el dedo por las gráficas para recorrer la vuelta. En la diferencia, si la línea baja, A va ganando tiempo.</div>`;
+  h += `<div class="card" style="padding:10px 6px"><canvas id="gD" class="cv" style="height:110px"></canvas><canvas id="gV" class="cv" style="height:150px;margin-top:6px"></canvas><canvas id="gR" class="cv" style="height:90px;margin-top:6px"></canvas><canvas id="gC" class="cv" style="height:100px;margin-top:6px"></canvas></div>`;
+  h += `<div class="chips" id="chips" style="margin-top:8px"></div>`;
+  h += `<div class="grid g3" style="margin-top:10px">${[0, 1, 2].map((q) => { const d = A.s[q] - B.s[q]; return `<div class="st"><div class="k">Sector ${q + 1}</div><div class="v n" style="color:${d <= 0 ? COL.gr : COL.rd}">${fmtD(d)}</div><div class="k n">${fmtS(A.s[q])} / ${fmtS(B.s[q])}</div></div>`; }).join('')}</div>`;
+  $('#app').innerHTML = h;
+  $('#sA').onchange = (e) => { st.A = DIA.laps[+e.target.value]; vComparar(); };
+  $('#sB').onchange = (e) => { st.B = DIA.laps[+e.target.value]; vComparar(); };
+  const a = serie(A), b = serie(B), dl = new Float64Array(NS + 1); for (let k = 0; k <= NS; k++) dl[k] = a.t[k] - b.t[k];
+  const dib = () => graficas([
+    {id:'gD', series:[{a:dl, c:COL.gr}], cero:true, label:'Diferencia A−B (s)', bandas:a.sec, fmt:(v) => v.toFixed(2)},
+    {id:'gV', series:[{a:b.v, c:COL.bl}, {a:a.v, c:COL.ac}], label:'Velocidad (km/h)', bandas:a.sec},
+    {id:'gR', series:[{a:b.rpm, c:COL.bl}, {a:a.rpm, c:COL.ac}], label:'RPM', bandas:a.sec},
+    {id:'gC', series:[{a:b.ch[st.canal], c:COL.bl}, {a:a.ch[st.canal], c:COL.ac}], label:CHL[st.canal] + ' (' + CHU[st.canal] + ')', bandas:a.sec, lim:A.S.alarma[st.canal]}
+  ], (fr) => {
+    const k = Math.round(fr * NS);
+    $('#ro0').textContent = `${Math.round(fr * A.len)} m de ${Math.round(A.len)} m`;
+    $('#ro').innerHTML = `<div><b class="n" style="color:${COL.ac}">${Math.round(a.v[k])}</b><div class="mu" style="font-size:10px">km/h · ${isFinite(a.g[k]) ? a.g[k] + 'ª' : '—'}</div></div>
+      <div><b class="n" style="color:${COL.bl}">${Math.round(b.v[k])}</b><div class="mu" style="font-size:10px">km/h · ${isFinite(b.g[k]) ? b.g[k] + 'ª' : '—'}</div></div>
+      <div><b class="n" style="color:${dl[k] <= 0 ? COL.gr : COL.rd}">${fmtD(dl[k])}</b><div class="mu" style="font-size:10px">s (A − B)</div></div>`;
+    mapa($('#cmap'), A, {mini:true, cur:fr, gris:true});
+  });
+  chips($('#chips'), A.S, dib);
+  dib();
+}
+// ---------------------------------------------------------------- repetición de una vuelta
+// El coche (naranja) va por TU línea GPS real, al ritmo real de la vuelta; el fantasma (morado) es tu mejor vuelta real del día
+// (si esta ya es la mejor, la segunda), en el mismo segundo de vuelta. La diferencia es la de verdad en ese punto del circuito.
+function kDeT(O, t) { if (!(t > 0)) return 0; if (t >= O.t[NS]) return NS; let a = 0, b = NS; while (b - a > 1) { const m = (a + b) >> 1; if (O.t[m] <= t) a = m; else b = m; } const d = O.t[b] - O.t[a]; return a + (d > 0 ? (t - O.t[a]) / d : 0); }
+const enK = (A, k) => { const a = Math.max(0, Math.min(NS - 1, Math.floor(k))), u = Math.min(1, Math.max(0, k - a)), x = A[a], y = A[a + 1]; return isFinite(x) && isFinite(y) ? x + (y - x) * u : (isFinite(x) ? x : y); };
+function vRepe() {
+  const S = DIA.tandas[st.t], V = vueltaSel(), o = serie(V);
+  const R = V === DIA.best ? segunda(V) : DIA.best, ro = R && R !== V ? serie(R) : null;
+  const nomR = R && R !== V ? `V${R.n}` + (DIA.tandas.length > 1 ? ` (T${R.tk + 1})` : '') : '';
+  const RP = st.rp = {t:0, k:0, kr:NaN, ref: ro ? R : null, nomRef: ro ? nomR : '', seguir: st.rpSeguir !== false, z:3.2, vel: st.rpVel || 1, play:false};
+  let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#vuelta/${st.t}/${V.n}">‹ Vuelta ${V.n}</a><div class="sp" style="text-align:center;font-weight:800;font-size:17px">Repetición</div><span class="mu n" style="font-weight:600">${fmtV(V.t)}</span></div>`;
+  h += `<div class="card" style="margin-top:10px;padding:8px;position:relative"><canvas id="rmapa" style="height:400px"></canvas>
+    <div id="rhud" style="position:absolute;left:16px;top:16px;background:rgba(10,12,16,.78);border-radius:12px;padding:8px 12px;pointer-events:none;min-width:116px">
+      <div class="n" id="rv" style="font-size:30px;font-weight:800;line-height:1">0</div><div class="mu" style="font-size:11px;font-weight:600">km/h · <span id="rg">-</span>ª · <span id="rr">-</span> rpm</div></div>
+    <div id="rdel" class="n" style="position:absolute;right:16px;top:16px;background:rgba(10,12,16,.78);border-radius:12px;padding:8px 12px;font-size:20px;font-weight:800;pointer-events:none;${ro ? '' : 'display:none'}">0,00</div>
+    <div class="leg" style="padding:0 6px"><span><i style="background:${COL.ac}"></i>Esta vuelta (V${V.n})</span>${ro ? `<span><i style="background:${COL.pu}"></i>${V === DIA.best ? 'Tu 2ª mejor vuelta' : 'Tu mejor vuelta'} real (${nomR})</span>` : ''}${notaMapa(false)}</div></div>`;
+  h += `<div class="card" style="margin-top:10px">
+    <div class="row"><span class="n" id="rt" style="font-weight:800;font-size:18px;min-width:76px">0:00.00</span><input id="rsl" type="range" min="0" max="1000" value="0" style="flex:1;accent-color:${COL.ac}"><span class="mu n" style="font-size:12px">${fmtV(V.t)}</span></div>
+    <div class="row" style="margin-top:10px;justify-content:center;gap:10px"><button class="btn" id="rm5" aria-label="Atrás 5 segundos">‹ 5 s</button><button class="btn pri" id="rpl" style="min-width:96px" aria-label="Reproducir o parar">▶</button><button class="btn" id="rp5" aria-label="Adelante 5 segundos">5 s ›</button></div>
+    <div class="seg" style="margin-top:10px">${[0.5, 1, 2, 4].map((x) => `<button data-rv="${x}" class="${x === RP.vel ? 'on' : ''}">x${String(x).replace('.', ',')}</button>`).join('')}</div>
+    <div class="seg" style="margin-top:8px"><button data-rc="1" class="${RP.seguir ? 'on' : ''}">Cámara con el coche</button><button data-rc="0" class="${RP.seguir ? '' : 'on'}">Circuito entero</button></div>
+    <div class="mu" style="font-size:11px;margin-top:8px">${ro ? `La diferencia es contra ${nomR} en el mismo punto del circuito: <b style="color:${COL.gr}">verde</b> = vas por delante, <b style="color:${COL.rd}">rojo</b> = por detrás.` : 'No hay otra vuelta con la que compararla.'}</div></div>`;
+  h += `<h2>Velocidad <span class="mu" style="font-size:12px;font-weight:500">· toca para ir a ese punto</span></h2><div class="card"><canvas id="rvel" class="cv" style="height:120px;cursor:pointer"></canvas></div>`;
+  $('#app').innerHTML = h;
+  const cv = $('#rmapa'), cg = $('#rvel'), sl = $('#rsl'), bp = $('#rpl');
+  const curva = () => {   // gráfica de velocidad de la vuelta (y la de referencia) con la marca de dónde vas
+    const {g, w, h: hh} = lienzo(cg); let vmx = 0; for (let k = 0; k <= NS; k++) { vmx = Math.max(vmx, o.v[k] || 0, ro ? ro.v[k] || 0 : 0); }
+    const X = (k) => 6 + (w - 12) * k / NS, Y = (v) => hh - 6 - (hh - 14) * (v || 0) / (vmx || 1);
+    const tr = (O, c, a) => { g.beginPath(); for (let k = 0; k <= NS; k++) { if (k) g.lineTo(X(k), Y(O.v[k])); else g.moveTo(X(k), Y(O.v[k])); } g.strokeStyle = c; g.globalAlpha = a; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1; };
+    if (ro) tr(ro, COL.pu, 0.8); tr(o, COL.ac, 1);
+    const x = X(RP.k); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 4); g.lineTo(x, hh - 4); g.stroke();
+  };
+  const pintar = () => {
+    RP.k = kDeT(o, RP.t); RP.kr = ro ? kDeT(ro, RP.t) : NaN;
+    mapa(cv, V, {repe: RP}); curva();
+    const v = enK(o.v, RP.k), gm = o.g[Math.round(RP.k)], rpm = enK(o.rpm, RP.k);
+    $('#rv').textContent = isFinite(v) ? Math.round(v) : '—'; $('#rg').textContent = isFinite(gm) && gm > 0 ? gm : '-'; $('#rr').textContent = isFinite(rpm) && rpm > 0 ? Math.round(rpm) : '-';
+    $('#rt').textContent = fmtV(RP.t); sl.value = Math.round(RP.t / V.t * 1000);
+    if (ro) { const d = RP.t - enK(ro.t, RP.k), e = $('#rdel'); e.textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(2).replace('.', ',') + ' s'; e.style.color = d > 0.005 ? COL.rd : d < -0.005 ? COL.gr : 'var(--tx)'; }
+    bp.textContent = RP.play ? '❚❚' : RP.t >= V.t ? '↺' : '▶';
+  };
+  let ult = 0;
+  const paso = (ts) => {
+    if (st.rp !== RP || !document.body.contains(cv)) return;   // ya no se está viendo
+    if (RP.play) { const dt = ult ? Math.min(0.1, (ts - ult) / 1000) : 0; RP.t = Math.min(V.t, RP.t + dt * RP.vel); if (RP.t >= V.t) RP.play = false; }
+    ult = ts; pintar(); if (RP.play) requestAnimationFrame(paso); else ult = 0;
+  };
+  const ir5 = (d) => { RP.t = Math.max(0, Math.min(V.t, RP.t + d)); pintar(); };
+  bp.onclick = () => { if (RP.t >= V.t) RP.t = 0; RP.play = !RP.play; ult = 0; if (RP.play) requestAnimationFrame(paso); else pintar(); };
+  $('#rm5').onclick = () => ir5(-5); $('#rp5').onclick = () => ir5(5);
+  sl.oninput = () => { RP.t = sl.value / 1000 * V.t; if (!RP.play) pintar(); };
+  cg.onclick = (e) => { const r = cg.getBoundingClientRect(), k = Math.max(0, Math.min(NS, (e.clientX - r.left - 6) / (r.width - 12) * NS)); RP.t = Math.max(0, Math.min(V.t, enK(o.t, k))); if (!RP.play) pintar(); };   // tocar la gráfica: ir a ese punto
+  document.querySelectorAll('[data-rv]').forEach((b) => b.onclick = () => { RP.vel = st.rpVel = +b.dataset.rv; document.querySelectorAll('[data-rv]').forEach((x) => x.classList.toggle('on', x === b)); });
+  document.querySelectorAll('[data-rc]').forEach((b) => b.onclick = () => { RP.seguir = st.rpSeguir = b.dataset.rc === '1'; st.vz = {z:1, x:0, y:0}; document.querySelectorAll('[data-rc]').forEach((x) => x.classList.toggle('on', x === b)); if (!RP.play) pintar(); });
+  pintar();
+}
+const LIC_LINK = '<div style="text-align:center;margin:22px 0 4px"><a href="#licencias" class="mu" style="font-size:12px">Licencias y créditos de mapas y fotos</a></div>';
+// Créditos obligatorios de cada fuente (los mismos que en herramientas/circuitos/fuentes.py y MODULO_CIRCUITOS.md §4)
+function vLicencias() {
+  const c = (t, d) => `<div class="card" style="margin-top:10px"><div style="font-weight:700">${t}</div><div class="mu" style="font-size:13px;margin-top:4px;line-height:1.45">${d}</div></div>`;
+  let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#dia">‹ Volver</a></div><h1>Licencias y créditos</h1>`;
+  h += c('Fotos HD al acercar y bordes de la pista',
+    'España: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0.<br>Portugal: Ortos 2025 © Direção-Geral do Território, CC BY 4.0.<br>Nürburgring: © GeoBasis-DE / LVermGeoRP, dl-de/by-2-0.<br>Spa-Francorchamps: Orthophotos 2024 © Service public de Wallonie (SPW), CC BY 4.0.');
+  h += c('Foto de satélite sin acercar (y en la pantalla)', 'Imagen © Esri (World Imagery). Solo para pruebas: se cambiará por las fotos oficiales de arriba.');
+  h += c('Dibujo de los circuitos, curvas y sectores', '© colaboradores de OpenStreetMap, datos con licencia ODbL 1.0 (openstreetmap.org/copyright).');
+  h += c('Línea de referencia', 'La calcula ZETA con la foto: la línea que menos curva cabe entre los bordes del asfalto. Es una ayuda para comparar, no una trazada óptima oficial.');
+  h += c('Tus datos', 'Posiciones del GPS y sensores de tu coche, guardados en la tarjeta de la pantalla. No salen de ella salvo que tú los descargues.');
+  $('#app').innerHTML = h;
+}
+function vArchivos() {
+  if (APP) { vArchivosApp(); return; }
+  let h = `<h1>Archivos</h1>${DEMO ? '' : zetaHTML()}<div class="mu" style="font-size:13px">Descarga las tandas en CSV para verlas en el PC (Excel u otros programas).</div><div class="card" style="margin-top:12px;padding:6px 0">`;
+  const L = DEMO ? ARCH.map((a) => ({f:a.f, size:a.txt.length})) : ARCH;
+  h += L.map((a) => `<div class="row" style="padding:8px 14px;border-top:1px solid #20242b"><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(a.f)}</div><div class="mu" style="font-size:12px">${(a.size / 1024).toFixed(0)} KB</div></div><a class="btn out" data-f="${esc(a.f)}" ${DEMO ? '' : `href="/log/${encodeURIComponent(a.f)}" download`}>Descargar</a></div>`).join('');
+  h += `</div>${DEMO ? '<div class="mu" style="font-size:12px;margin-top:8px">Ejemplo: en la pantalla de verdad este botón baja el CSV de la tarjeta SD.</div>' : ''}` + LIC_LINK;
+  $('#app').innerHTML = h;
+  if (DEMO) document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { const a = ARCH.find((x) => x.f === b.dataset.f); const u = URL.createObjectURL(new Blob([a.txt], {type:'text/csv'})); const l = document.createElement('a'); l.href = u; l.download = a.f; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
+}
+
+// ---------------------------------------------------------------- dibujo
+function lienzo(cv) {
+  const r = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+  const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); return {g, w, h};
+}
+function rampa(f) { const C = [[59,130,246],[47,210,122],[245,197,66],[255,90,90]]; f = Math.max(0, Math.min(1, f)) * 3; const i = Math.min(2, Math.floor(f)), u = f - i; return `rgb(${C[i].map((c, k) => Math.round(c + (C[i + 1][k] - c) * u)).join(',')})`; }
+function mapa(cv, V, op) {
+  if (!cv) return; const o = serie(V), {g, w, h} = lienzo(cv);
+  let la0 = 0, lo0 = 0, n = 0; for (let k = 0; k <= NS; k++) if (isFinite(o.lat[k])) { la0 += o.lat[k]; lo0 += o.lon[k]; n++; }
+  if (!n) { g.fillStyle = COL.mu; g.font = '12px sans-serif'; g.textAlign = 'center'; g.fillText('Sin GPS en esta vuelta', w / 2, h / 2); return; }
+  la0 /= n; lo0 /= n; const kx = Math.cos(la0 * Math.PI / 180) * 111320, ky = 110540;
+  const X = [], Y = []; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let k = 0; k <= NS; k++) { const x = (o.lon[k] - lo0) * kx, y = -(o.lat[k] - la0) * ky; X.push(x); Y.push(y); if (isFinite(x)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  const CU = op.curva !== undefined && DIA.kb ? (() => { const j = op.curva, k0 = DIA.kb[j], k1 = DIA.kb[j + 1], e = Math.max(8, Math.round((k1 - k0) * 0.15)); return {j, k0, k1, a:Math.max(0, k0 - e), b:Math.min(NS, k1 + e)}; })() : null;
+  let RX = null, RY = null; const ro = CU && op.ref ? serie(op.ref) : null;
+  if (CU) {   // solo la zona de la curva (las dos vueltas), con margen
+    x0 = 1e9; x1 = -1e9; y0 = 1e9; y1 = -1e9;
+    if (ro) { RX = []; RY = []; for (let k = 0; k <= NS; k++) { RX.push((ro.lon[k] - lo0) * kx); RY.push(-(ro.lat[k] - la0) * ky); } }
+    for (let k = CU.a; k <= CU.b; k++) for (const [xa, ya] of [[X[k], Y[k]], RX ? [RX[k], RY[k]] : [NaN, NaN]]) if (isFinite(xa)) { x0 = Math.min(x0, xa); x1 = Math.max(x1, xa); y0 = Math.min(y0, ya); y1 = Math.max(y1, ya); }
+    const mg = Math.max(x1 - x0, y1 - y0) * 0.1 + 12; x0 -= mg; x1 += mg; y0 -= mg; y1 += mg;
+  }
+  const pad = op.mini ? 6 : CU ? 0 : 26, s = Math.min((w - 2 * pad) / (x1 - x0 || 1), (h - 2 * pad) / (y1 - y0 || 1)), ox = (w - (x1 - x0) * s) / 2, oy = (h - (y1 - y0) * s) / 2;
+  let vz = op.mini ? {z:1, x:0, y:0} : st.vz;   // el mapa grande se acerca con dos dedos o doble toque
+  const RP = op.repe, XYk = (A, B, k) => { const a = Math.max(0, Math.min(NS - 1, Math.floor(k))), u = Math.min(1, Math.max(0, k - a)); return [A[a] + (A[a + 1] - A[a]) * u, B[a] + (B[a + 1] - B[a]) * u]; };
+  if (RP && RP.seguir) { const [xk, yk] = XYk(X, Y, RP.k); if (isFinite(xk)) vz = {z:RP.z, x:-(ox + (xk - x0) * s - w / 2) * RP.z, y:-(oy + (yk - y0) * s - h / 2) * RP.z}; }   // repetición: la cámara va con el coche
+  const T = (x, y) => [w / 2 + (ox + (x - x0) * s - w / 2) * vz.z + vz.x, h / 2 + (oy + (y - y0) * s - h / 2) * vz.z + vz.y];
+  const P = (k) => T(X[k], Y[k]);
+  cv.style.borderRadius = op.mini ? '8px' : '12px';
+  const SA = st.sat ? satDe(V.S) : null;
+  if (SA) {   // foto de satélite del circuito (la misma que la pantalla), con sus esquinas en su sitio
+    const a = T((SA.lo0 - lo0) * kx, -(SA.la0 - la0) * ky), b = T((SA.lo1 - lo0) * kx, -(SA.la1 - la0) * ky);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(SA.img, a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  }
+  const LL = (la, lo) => T((lo - lo0) * kx, -(la - la0) * ky);
+  const conHD = st.sat && !op.mini && hdDe(V.S) && dibujaHD(g, w, h, V.S.geo.k, LL, (cx, cy) => { const x = ((cx - w / 2 - vz.x) / vz.z + w / 2 - ox) / s + x0, y = ((cy - h / 2 - vz.y) / vz.z + h / 2 - oy) / s + y0; return [la0 - y / ky, lo0 + x / kx]; }, s * vz.z, la0);
+  if (SA || conHD) {
+    g.fillStyle = `rgba(6,8,12,${op.mini ? 0.34 : conHD ? 0.1 : SA.limpia ? 0.2 : 0.05})`; g.fillRect(0, 0, w, h);   // un poco más oscura: la trazada resalta
+    if (!op.mini) { const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${conHD ? 0.45 : 0.6})`); g.fillStyle = vg; g.fillRect(0, 0, w, h); }
+  }
+  const PI = st.ideal && !op.mini ? pistaDe(V.S) : null;
+  const ideal = () => { if (!PI) return; g.save(); g.beginPath(); PI.ideal.forEach((p, i) => { const [x, y] = LL(p[0], p[1]); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 4.5; g.stroke(); g.setLineDash([9, 6]); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2; g.stroke(); g.restore(); };
+  if (CU) { dibujaCurva(g, w, h, V, op, CU, X, Y, RX, RY, T, ideal); if (!op.mini) { cv._redraw = () => mapa(cv, V, op); zoomMapa(cv); } credito(g, w, h, conHD, SA, V.S); return; }
+  const linea = (k0, k1, col, lw) => { g.beginPath(); let up = false; for (let k = k0; k <= k1; k++) { if (!isFinite(X[k])) { up = false; continue; } const [x, y] = P(k); if (up) g.lineTo(x, y); else { g.moveTo(x, y); up = true; } } g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
+  const lw = op.mini ? 3.5 : 7;
+  const VS = op.modo === 'vs' && op.otras;   // varias vueltas a la vez: cada una su línea GPS real, en su color
+  const lineaO = (oo, col, ancho) => { g.beginPath(); let up = false; for (let k = 0; k <= NS; k++) { const [x, y] = LL(oo.lat[k], oo.lon[k]); if (!isFinite(x) || !isFinite(oo.lat[k])) { up = false; continue; } if (up) g.lineTo(x, y); else { g.moveTo(x, y); up = true; } } g.strokeStyle = col; g.lineWidth = ancho; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
+  if (!RP && !VS) linea(0, NS, SA ? 'rgba(0,0,0,.62)' : '#2a2f37', lw + (op.mini ? 3 : 8));
+  if (RP) { /* repetición: se dibuja abajo */ }
+  else if (VS) { const an = Math.max(2.5, Math.min(5, 2.6 * Math.sqrt(vz.z))); [...op.otras, o].forEach((oo) => lineaO(oo, 'rgba(0,0,0,.6)', an + 3)); op.otras.forEach((oo, i) => lineaO(oo, op.colOtras[i % op.colOtras.length], an)); lineaO(o, COL.ac, an); }
+  else if (op.modo === 'fre') { let k0 = 0; for (let k = 1; k <= NS; k++) if (k === NS || o.fase[k] !== o.fase[k0]) { linea(k0, k, o.fase[k0] < 0 ? COL.rd : o.fase[k0] > 0 ? COL.gr : '#d9dde3', lw); k0 = k; } }
+  else if (op.gris) { linea(0, NS, '#5b6370', lw); if (op.tramo !== undefined && DIA.kb) linea(DIA.kb[op.tramo], DIA.kb[op.tramo + 1], COL.ac, lw + 1.5); }
+  else if (op.modo === 'tra' && DIA.kb) { for (let j = 0; j < DIA.ntr; j++) { const d = V.tr[j] - DIA.btr[j]; linea(DIA.kb[j], DIA.kb[j + 1], d <= 0.005 ? COL.pu : d >= 0.2 ? COL.rd : COL.ye, lw); } }
+  else if (op.modo === 'vel') { let vmn = 1e9, vmx = 0; for (let k = 0; k <= NS; k++) { vmn = Math.min(vmn, o.v[k]); vmx = Math.max(vmx, o.v[k]); } for (let k = 0; k < NS; k++) linea(k, k + 1, rampa((o.v[k] - vmn) / (vmx - vmn || 1)), lw); }
+  else { const ks = [0, Math.round(o.sec[0] * NS), Math.round(o.sec[1] * NS), NS]; for (let q = 0; q < 3; q++) linea(ks[q], ks[q + 1], V.s[q] <= DIA.bs[q] + 0.001 ? COL.pu : COL.ye, lw); }
+  ideal();
+  const [mx, my] = P(0);
+  if (RP) {   // repetición: las dos líneas son GPS real; naranja = esta vuelta (lo ya recorrido, fuerte), morado = la vuelta real con la que te comparas
+    const ro = RP.ref ? serie(RP.ref) : null, RX2 = ro ? Array.from(ro.lon, (v) => (v - lo0) * kx) : null, RY2 = ro ? Array.from(ro.lat, (v) => -(v - la0) * ky) : null;
+    const camino = (A, B, k0, k1, col, ancho, dash) => { g.save(); g.beginPath(); let up = false; for (let k = Math.floor(k0); k <= Math.ceil(k1); k++) { const [x, y] = k > k1 ? T(...XYk(A, B, k1)) : T(A[k], B[k]); if (!isFinite(x)) { up = false; continue; } if (up) g.lineTo(x, y); else { g.moveTo(x, y); up = true; } }
+      if (dash) g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = ancho; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); g.restore(); };
+    const anc = Math.max(3, Math.min(7, 2.2 * vz.z));
+    camino(X, Y, 0, NS, 'rgba(255,255,255,.28)', anc);
+    if (ro) camino(RX2, RY2, 0, NS, 'rgba(179,107,255,.9)', anc * 0.6);
+    camino(X, Y, 0, RP.k, COL.ac, anc);
+    g.fillStyle = '#fff'; g.fillRect(mx - 3, my - 10, 6, 20); g.fillStyle = '#111'; for (let q = 0; q < 4; q++) g.fillRect(mx - 3 + (q % 2) * 3, my - 10 + q * 5, 3, 5);
+    const punto = (A, B, k, col, r, txt) => { const [x, y] = T(...XYk(A, B, k)); if (!isFinite(x)) return; const [xa, ya] = T(...XYk(A, B, Math.max(0, k - 1.5))), [xb, yb] = T(...XYk(A, B, Math.min(NS, k + 1.5))), an = Math.atan2(yb - ya, xb - xa);
+      g.save(); g.fillStyle = col; g.globalAlpha = 0.28; g.beginPath(); g.arc(x, y, r * 2.1, 0, 7); g.fill(); g.globalAlpha = 1;
+      g.translate(x, y); g.rotate(an); g.beginPath(); g.moveTo(r * 1.5, 0); g.lineTo(-r, r * 0.95); g.lineTo(-r * 0.45, 0); g.lineTo(-r, -r * 0.95); g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); g.restore();
+      if (txt) { g.font = '700 11px -apple-system,Segoe UI,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#15181d'; g.strokeText(txt, x + r + 6, y - r - 4); g.fillStyle = col; g.fillText(txt, x + r + 6, y - r - 4); } };
+    if (ro && isFinite(RP.kr)) punto(RX2, RY2, RP.kr, COL.pu, 6, RP.nomRef);
+    punto(X, Y, RP.k, COL.ac, 7.5, '');
+  }
+  if (!op.mini && !RP) {
+    g.fillStyle = '#fff'; g.fillRect(mx - 3, my - 10, 6, 20); g.fillStyle = '#111'; for (let q = 0; q < 4; q++) g.fillRect(mx - 3 + (q % 2) * 3, my - 10 + q * 5, 3, 5);
+    const et = (txt, x, y, c) => { g.font = '600 11px -apple-system,Segoe UI,sans-serif'; g.lineWidth = 4; g.strokeStyle = '#15181d'; g.strokeText(txt, x, y); g.fillStyle = c || '#e6e9ee'; g.fillText(txt, x, y); };
+    g.textAlign = 'left'; g.textBaseline = 'middle'; et('META', mx + 8, my - 16);
+    if (op.modo === 'sec' || op.modo === 'fre') for (let q = 0; q < 2; q++) { const [x, y] = P(Math.round(o.sec[q] * NS)); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); et('S' + (q + 2), x + 7, y - 9); }
+    if (op.modo === 'fre') o.curvas.forEach((c) => { const [x, y] = P(c.fr); g.fillStyle = COL.rd; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); g.stroke(); const [x2, y2] = P(c.k); g.fillStyle = '#fff'; g.strokeStyle = '#15181d'; g.beginPath(); g.arc(x2, y2, 4, 0, 7); g.fill(); g.stroke(); });
+    if (!VS) {
+      if (DIA.kb) for (let j = 0; j < DIA.ntr; j++) { const t = enTramo(V, j), [x, y] = P(t.km); et('C' + (j + 1) + ' ' + Math.round(t.vmin), x + 8, y + 10); }
+      else o.curvas.forEach((c, i) => { const [x, y] = P(c.k); et('C' + (i + 1) + ' ' + Math.round(c.v), x + 8, y + 10); });
+      let kv = 0; for (let k = 0; k <= NS; k++) if (o.v[k] > o.v[kv]) kv = k; const [vx, vy] = P(kv); et(Math.round(o.v[kv]) + ' km/h máx', vx - 30, vy + 18, COL.ac);
+    }
+  }
+  if (!op.mini && !RP && op.punto && st.pk >= 0) {   // el punto tocado (y, con varias vueltas, dónde iba cada una en ese mismo punto de la vuelta)
+    const marca = (x, y, col, r) => { if (!isFinite(x)) return; g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); };
+    if (VS) op.otras.forEach((oo, i) => { const [x, y] = LL(oo.lat[st.pk], oo.lon[st.pk]); marca(x, y, op.colOtras[i % op.colOtras.length], 5); });
+    const [x, y] = P(st.pk); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 13, 0, 7); g.stroke(); marca(x, y, COL.ac, 6.5);
+  }
+  if (!op.mini && !RP && op.alToque) cv._toque = (px, py) => {   // el punto de la línea más cercano al dedo (hasta 40 px)
+    let kb = -1, db = 1e9; for (let k = 0; k <= NS; k++) { if (!isFinite(X[k])) continue; const [x, y] = P(k), d = (x - px) ** 2 + (y - py) ** 2; if (d < db) { db = d; kb = k; } }
+    op.alToque(db <= 1600 ? kb : -1); };
+  if (op.cur !== undefined) { const [x, y] = P(Math.round(op.cur * NS)); g.fillStyle = 'rgba(255,162,31,.3)'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); g.fillStyle = COL.ac; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); }
+  if (!op.mini) credito(g, w, h, conHD, SA, V.S);
+  if (!op.mini) { cv._redraw = () => mapa(cv, V, op); zoomMapa(cv); }
+}
+// Crédito de la foto HD por circuito, para cuando no hay pista_XX.json (p. ej. Nordschleife: fotos sí, bordes todavía no). Igual que fuentes.py
+function credPais(S) { const k = S && S.geo ? S.geo.k : -1; return k === 7 || k === 8 ? '© GeoBasis-DE/LVermGeoRP dl-de/by-2-0' : k === 9 ? 'SPW Orthophotos 2024 CC-BY 4.0' : k === 11 || k === 21 ? 'Ortos 2025 DGT CC BY 4.0' : 'PNOA CC-BY 4.0 scne.es'; }
+function credito(g, w, h, conHD, SA, S) {   // cada foto con su atribucion (la de las HD viene en pista_XX.json)
+  if (!conHD && !SA) return; g.font = '10px -apple-system,Segoe UI,sans-serif'; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.5)';
+  const P = conHD ? pistaDe(S) : null, t = conHD ? (P && P.credito ? P.credito.replace('(c)', '©') : credPais(S)) : 'Imagen © Esri'; g.strokeText(t, w - 8, h - 6); g.fillStyle = 'rgba(240,242,245,.85)'; g.fillText(t, w - 8, h - 6);
+}
+function pastilla(g, x, y, px, py, txt, fondo, letra) {   // etiqueta redonda unida con una raya al punto (px,py)
+  g.font = '700 12px -apple-system,Segoe UI,sans-serif'; const tw = g.measureText(txt).width, ww = tw + 16, hh = 22;
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+  g.beginPath(); if (g.roundRect) g.roundRect(x - ww / 2, y - hh / 2, ww, hh, 11); else g.rect(x - ww / 2, y - hh / 2, ww, hh);
+  g.fillStyle = fondo; g.fill(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.2; g.stroke();
+  g.fillStyle = letra || '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x, y + 0.5);
+}
+// una curva de cerca: tu vuelta (naranja) y la de referencia (morado), donde empezais a frenar y la velocidad minima
+function dibujaCurva(g, w, h, V, op, CU, X, Y, RX, RY, T, ideal) {
+  const tr = (AX, AY, a, b, col, lw) => { g.beginPath(); let up = false; for (let k = a; k <= b; k++) { if (!isFinite(AX[k])) { up = false; continue; } const [x, y] = T(AX[k], AY[k]); if (up) g.lineTo(x, y); else { g.moveTo(x, y); up = true; } } g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
+  const lw = 5;
+  if (RX) tr(RX, RY, CU.a, CU.b, 'rgba(0,0,0,.6)', lw + 5); tr(X, Y, CU.a, CU.b, 'rgba(0,0,0,.6)', lw + 5);
+  if (RX) tr(RX, RY, CU.a, CU.b, COL.pu, lw); tr(X, Y, CU.a, CU.b, COL.ac, lw);
+  ideal();
+  const x = enTramo(V, CU.j), y = op.ref ? enTramo(op.ref, CU.j) : null, m = V.len / NS, mR = op.ref ? op.ref.len / NS : 0;
+  const pto = (AX, AY, k) => T(AX[k], AY[k]);
+  const fr = (p, c) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(p[0], p[1], 7.5, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(p[0], p[1], 5.5, 0, 7); g.fill(); };
+  const hayF = (t, mm) => (t.km - t.kf) * mm >= 3;   // si no hay frenada en la curva, no se pinta el punto
+  const pV = hayF(x, m) ? pto(X, Y, x.kf) : null, pVm = pto(X, Y, x.km); if (pV) fr(pV, COL.rd);
+  let pR = null, pRm = null; if (y && RX) { pR = hayF(y, mR) ? pto(RX, RY, y.kf) : null; pRm = pto(RX, RY, y.km); if (pR) fr(pR, COL.rd); }
+  for (const p of [pVm, pRm]) if (p) { g.fillStyle = '#fff'; g.beginPath(); g.arc(p[0], p[1], 4, 0, 7); g.fill(); }
+  // etiquetas hacia fuera de la curva (lejos del centro de la zona) para que no tapen la pista
+  const cx = w / 2, cy = h / 2, fuera = (p, d) => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; return [Math.max(50, Math.min(w - 50, p[0] + dx / l * d)), Math.max(18, Math.min(h - 18, p[1] + dy / l * d))]; };
+  const dF = Math.round((x.km - x.kf) * m);
+  if (pV) { const q = fuera(pV, 48); pastilla(g, q[0] - 14, q[1] - 12, pV[0], pV[1], 'FRENAS · ' + dF + ' m', COL.ac, '#1a1205'); }
+  if (pR) { const q = fuera(pR, 48); pastilla(g, q[0] + 14, q[1] + 12, pR[0], pR[1], 'V' + op.ref.n + ' · ' + Math.round((y.km - y.kf) * mR) + ' m', COL.pu); }
+  { const q = fuera(pVm, 40); pastilla(g, q[0] - 18, q[1] - 6, pVm[0], pVm[1], String(Math.round(x.vmin)), COL.ac, '#1a1205'); }
+  if (pRm) { const q = fuera(pRm, 40); pastilla(g, q[0] + 18, q[1] + 10, pRm[0], pRm[1], String(Math.round(y.vmin)), COL.pu); }
+  if (op.cur !== undefined) {   // donde va cada una en el punto de la grafica
+    const k = Math.round(op.cur * NS);
+    if (RX && isFinite(RX[k])) { const [a, b] = T(RX[k], RY[k]); g.fillStyle = '#fff'; g.beginPath(); g.arc(a, b, 6.5, 0, 7); g.fill(); g.fillStyle = COL.pu; g.beginPath(); g.arc(a, b, 4.5, 0, 7); g.fill(); }
+    if (isFinite(X[k])) { const [a, b] = T(X[k], Y[k]); g.fillStyle = '#fff'; g.beginPath(); g.arc(a, b, 6.5, 0, 7); g.fill(); g.fillStyle = COL.ac; g.beginPath(); g.arc(a, b, 4.5, 0, 7); g.fill(); }
+  }
+}
+// ---------------------------------------------------------------- fotos HD (oficiales de cada país, en la tarjeta: /circuitos/hd_XX.pak) y línea de referencia calculada (pista_XX.json)
+const HD = {}, HDT = new Map(), PISTA = {}; let hdPend = false;
+function hdDe(S) {
+  const k = S && S.geo ? S.geo.k : NaN; if (!isFinite(k) || DEMO || APP) return false;
+  if (HD[k] === undefined) { HD[k] = 'cargando'; fetch('/hdinfo/' + k).then((r) => r.ok ? r.json() : null).then((j) => { HD[k] = !!(j && j.n); if (HD[k]) hdRedibujar(); }).catch(() => { HD[k] = false; }); }
+  return HD[k] === true;
+}
+function pistaDe(S) {
+  const k = S && S.geo ? S.geo.k : NaN; if (!isFinite(k) || DEMO) return null;
+  if (PISTA[k] === undefined) { PISTA[k] = 'cargando'; leer('/pista/' + k).then((r) => r.ok ? r.json() : null).then((j) => { PISTA[k] = j && j.ideal ? j : null; if (PISTA[k]) hdRedibujar(); }).catch(() => { PISTA[k] = null; }); }
+  return typeof PISTA[k] === 'object' ? PISTA[k] : null;
+}
+function hdRedibujar() { if (hdPend) return; hdPend = true; requestAnimationFrame(() => { hdPend = false; document.querySelectorAll('canvas').forEach((c) => { if (c._redraw) c._redraw(); }); }); }
+function hdImg(k, z, x, y, pedir) {
+  const key = k + '/' + z + '/' + x + '/' + y; let e = HDT.get(key);
+  if (!e && pedir) { e = {ok:false, img:new Image()}; e.img.onload = () => { e.ok = true; hdRedibujar(); }; e.img.src = '/hd/' + key; HDT.set(key, e); }
+  return e && e.ok ? e.img : null;
+}
+// pinta las teselas que se ven, del zoom que toca (y debajo las de menos zoom que ya esten, mientras llegan)
+function dibujaHD(g, w, h, k, LL, UV, pxm, la0) {
+  const dpr = window.devicePixelRatio || 1, C = 40075016.7 * Math.cos(la0 * Math.PI / 180);
+  let z = Math.ceil(Math.log2(0.8 * pxm * dpr * C / 256)); z = Math.max(15, Math.min(19, z));
+  const tx = (lo, z) => (lo + 180) / 360 * 2 ** z, ty = (la, z) => (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * 2 ** z;
+  const lon = (x, z) => x / 2 ** z * 360 - 180, lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
+  const [laN, loW] = UV(0, 0), [laS, loE] = UV(w, h); let alguna = false;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  for (let zz = Math.max(15, z - 3); zz <= z; zz++) {
+    const xa = Math.floor(tx(loW, zz)), xb = Math.floor(tx(loE, zz)), ya = Math.floor(ty(laN, zz)), yb = Math.floor(ty(laS, zz));
+    if ((xb - xa + 1) * (yb - ya + 1) > 120) continue;
+    for (let X = xa; X <= xb; X++) for (let Y = ya; Y <= yb; Y++) {
+      const im = hdImg(k, zz, X, Y, zz === z); if (!im) continue;
+      const a = LL(lat(Y, zz), lon(X, zz)), b = LL(lat(Y + 1, zz), lon(X + 1, zz));
+      g.drawImage(im, a[0] - 0.3, a[1] - 0.3, b[0] - a[0] + 0.6, b[1] - a[1] + 0.6); alguna = true;
+    }
+  }
+  return alguna;
+}
+// ---------------------------------------------------------------- foto de satélite (la de la tarjeta de la pantalla: /circuitos/sat_XX.bin)
+const SAT = {};   // por circuito: {img, la0, lo0, la1, lo1}, null (no hay) o 'cargando'
+function satDe(S) {
+  const G = S && S.geo; if (!G || DEMO || !isFinite(G.k)) return null;
+  if (SAT[G.k] !== undefined) return SAT[G.k] === 'cargando' ? null : SAT[G.k];
+  SAT[G.k] = 'cargando';
+  const bin = () => leer('/sat/' + G.k).then((r) => r.ok ? r.arrayBuffer() : null).then((b) => { SAT[G.k] = b ? leerSat(b, G) : null; if (SAT[G.k]) redibujarMapas(); }).catch(() => { SAT[G.k] = null; });
+  if (G.md > 0) {   // la foto limpia para el movil (web_XX.jpg); si no esta en la tarjeta, la de la pantalla
+    const im = new Image(); im.onload = () => { SAT[G.k] = Object.assign({img:im, limpia:true}, satCaja(G, G.cx, G.cy, G.md)); redibujarMapas(); }; im.onerror = bin;
+    if (APP) leer('/satw/' + G.k).then((r) => r.ok ? r.blob() : null).then((b) => { if (b) im.src = URL.createObjectURL(b); else bin(); }).catch(bin); else im.src = '/satw/' + G.k;
+  } else bin();
+  return null;
+}
+function satCaja(G, cx, cy, md) {   // esquinas de la foto en lat/lon: centro (x0 + cx/s, y1 - cy/s) y medio lado md/s, en Mercator
+  const R = 6378137, mx = G.x0 + cx / G.s, my = G.y1 - cy / G.s, hm = md / G.s;
+  const lon = (x) => x / R * 180 / Math.PI, lat = (y) => (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * 180 / Math.PI;
+  return {lo0:lon(mx - hm), lo1:lon(mx + hm), la0:lat(my + hm), la1:lat(my - hm)};   // la0 = arriba (norte)
+}
+function leerSat(b, G) {   // "ZSAT", ancho, alto, cx, cy, medio (unidades 0-999 del dibujo) y los píxeles RGB565
+  const dv = new DataView(b); if (b.byteLength < 20 || String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== 'ZSAT') return null;
+  const w = dv.getUint16(4, true), h = dv.getUint16(6, true), cx = dv.getFloat32(8, true), cy = dv.getFloat32(12, true), md = dv.getFloat32(16, true);
+  if (!w || !h || b.byteLength < 20 + w * h * 2 || !(G.s > 0)) return null;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+  for (let i = 0; i < w * h; i++) { const v = dv.getUint16(20 + i * 2, true); d[i * 4] = (v >> 11) * 255 / 31; d[i * 4 + 1] = ((v >> 5) & 63) * 255 / 63; d[i * 4 + 2] = (v & 31) * 255 / 31; d[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  return Object.assign({img:cv, limpia:false}, satCaja(G, cx, cy, md));
+}
+function redibujarMapas() { document.querySelectorAll('canvas').forEach((c) => { if (c._redraw) c._redraw(); }); if (st.vista !== 'vuelta' && st.vista !== 'curva' && st.vista !== 'repe') ir(); }
+function zoomMapa(cv) {   // dos dedos: acercar y mover; doble toque: acercar ahí o volver a verlo entero; en el PC, la rueda
+  cv.style.touchAction = st.vz.z > 1 ? 'none' : 'pan-y';   // sin acercar, un dedo sigue moviendo la página
+  if (cv._zoomOk) return; cv._zoomOk = true;
+  const P = new Map(); let ini = null, uno = null, ultT = 0, ultX = 0, ultY = 0;
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; };
+  const dos = () => { const a = [...P.values()]; return {d:Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), x:(a[0].x + a[1].x) / 2, y:(a[0].y + a[1].y) / 2}; };
+  const pon = (z, x, y) => { st.vz = z <= 1.001 ? {z:1, x:0, y:0} : {z, x, y}; cv.style.touchAction = st.vz.z > 1 ? 'none' : 'pan-y'; requestAnimationFrame(() => cv._redraw && cv._redraw()); };
+  const zoomEn = (z, px, py, b) => { const w = cv.clientWidth, h = cv.clientHeight; b = b || st.vz; pon(z, px - w / 2 - (px - w / 2 - b.x) / b.z * z, py - h / 2 - (py - h / 2 - b.y) / b.z * z); };   // el punto (px,py) se queda quieto
+  cv.addEventListener('pointerdown', (e) => {
+    const p = pt(e); P.set(e.pointerId, p); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    if (P.size === 2) { const q = dos(); ini = {d:q.d, x:q.x, y:q.y, vz:{...st.vz}}; uno = null; return; }
+    const t = Date.now();
+    if (t - ultT < 320 && Math.hypot(p.x - ultX, p.y - ultY) < 30) { if (st.vz.z > 1) pon(1, 0, 0); else zoomEn(2.5, p.x, p.y); ultT = 0; return; }
+    ultT = t; ultX = p.x; ultY = p.y; uno = {x:p.x, y:p.y, vz:{...st.vz}, t, mov:0};
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!P.has(e.pointerId)) return; P.set(e.pointerId, pt(e));
+    if (P.size === 2 && ini) { const q = dos(), z = Math.max(1, Math.min(8, ini.vz.z * q.d / (ini.d || 1))), w = cv.clientWidth, h = cv.clientHeight;
+      pon(z, q.x - w / 2 - (ini.x - w / 2 - ini.vz.x) / ini.vz.z * z, q.y - h / 2 - (ini.y - h / 2 - ini.vz.y) / ini.vz.z * z); }   // lo que estaba bajo los dedos sigue bajo los dedos
+    else if (P.size === 1 && uno) { const p = pt(e); uno.mov = Math.max(uno.mov, Math.hypot(p.x - uno.x, p.y - uno.y)); if (st.vz.z > 1) pon(st.vz.z, uno.vz.x + p.x - uno.x, uno.vz.y + p.y - uno.y); }
+  });
+  const fin = (e) => {   // un toque corto sin mover el dedo: ver los datos de ese punto (si el mapa lo permite)
+    if (e.type === 'pointerup' && P.size === 1 && uno && uno.mov < 8 && Date.now() - uno.t < 400 && cv._toque) cv._toque(uno.x, uno.y);
+    P.delete(e.pointerId); if (P.size < 2) ini = null; if (!P.size) uno = null; };
+  cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); const p = pt(e); zoomEn(Math.max(1, Math.min(8, st.vz.z * (e.deltaY < 0 ? 1.25 : 0.8))), p.x, p.y); }, {passive:false});
+}
+// gráficas con eje por distancia; al deslizar el dedo se mueve el cursor en todas a la vez
+function graficas(defs, alMover) {
+  const dibuja = () => {
+    for (const d of defs) {
+      const cv = document.getElementById(d.id); if (!cv) continue; const {g, w, h} = lienzo(cv), L = 6, R = 6, T = 16, B = 4, pw = w - L - R, ph = h - T - B;
+      let lo = Infinity, hi = -Infinity; for (const s of d.series) for (const v of s.a) if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      if (d.lo !== undefined) lo = Math.min(lo, d.lo); if (d.cero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+      if (d.lim) { if (isFinite(d.lim.lo)) lo = Math.min(lo, d.lim.lo); if (isFinite(d.lim.hi)) hi = Math.max(hi, d.lim.hi); }
+      if (!isFinite(lo)) { g.fillStyle = COL.mu; g.font = '12px sans-serif'; g.fillText(d.label + ': sin datos', L + 4, T + 14); continue; }
+      const m = (hi - lo) * 0.08 || 1; lo -= m; hi += m;
+      const Y = (v) => T + ph - (v - lo) / (hi - lo) * ph, X = (k, n) => L + pw * k / n;
+      if (d.bandas) { g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(X(d.bandas[0], 1), T, (d.bandas[1] - d.bandas[0]) * pw, ph); g.fillStyle = '#e6e9ee'; g.font = '600 10px sans-serif'; g.textBaseline = 'top'; g.textAlign = 'left'; [0, d.bandas[0], d.bandas[1]].forEach((b, q) => g.fillText('S' + (q + 1), X(b, 1) + 3, 2)); }
+      g.fillStyle = COL.mu; g.font = '600 10px sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText(d.label, w - R, 2);
+      if (d.cero) { g.strokeStyle = '#3a404a'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(w - R, Y(0)); g.stroke(); g.setLineDash([]); }
+      if (d.lim) for (const v of [d.lim.lo, d.lim.hi]) if (isFinite(v)) { g.strokeStyle = COL.rd; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - R, Y(v)); g.stroke(); g.setLineDash([]); }
+      for (const s of d.series) { const n = s.a.length - 1; g.beginPath(); let up = false; for (let k = 0; k <= n; k++) { const v = s.a[k]; if (!isFinite(v)) { up = false; continue; } if (up) g.lineTo(X(k, n), Y(v)); else { g.moveTo(X(k, n), Y(v)); up = true; } } g.strokeStyle = s.c; g.lineWidth = 1.8; g.stroke(); }
+      const xc = L + pw * st.cur; g.strokeStyle = '#f2f4f7'; g.lineWidth = 1; g.beginPath(); g.moveTo(xc, T); g.lineTo(xc, h - B); g.stroke();
+      if (d.fmt) { const s = d.series[0].a, v = s[Math.round(st.cur * (s.length - 1))]; g.fillStyle = '#f2f4f7'; g.textAlign = st.cur > 0.8 ? 'right' : 'left'; g.textBaseline = "bottom"; g.fillText(d.fmt(v) + " s", xc + (st.cur > 0.8 ? -4 : 4), h - B - 2); }
+    }
+    alMover(st.cur);
+  };
+  for (const d of defs) {
+    const cv = document.getElementById(d.id); if (!cv) continue;
+    const mover = (e) => { const r = cv.getBoundingClientRect(); st.cur = Math.max(0, Math.min(1, (e.clientX - r.left - 6) / (r.width - 12))); requestAnimationFrame(dibuja); };
+    cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); mover(e); }; cv.onpointermove = (e) => { if (e.buttons || e.pointerType === 'touch') mover(e); };
+  }
+  dibuja();
+  return dibuja;
+}
+function chips(el, S, alCambiar, avisos) {
+  const hay = [...Array(9).keys()].filter((c) => S.ch[c].some(isFinite));
+  if (!hay.includes(st.canal)) st.canal = hay[0] || 0;
+  el.innerHTML = hay.map((c) => `<button class="chip ${c === st.canal ? 'on' : ''}" data-c="${c}">${CHL[c]}${avisos && S.laps.some((V) => V.al[c]) ? '<i></i>' : ''}</button>`).join('');
+  const sel = el.querySelector('.chip.on'); if (sel) el.scrollLeft = sel.offsetLeft - 8;
+  el.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { st.canal = +b.dataset.c; el.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); alCambiar(); });
+}
+// sensores por vuelta: una fila por vuelta con su rango (mín–máx) en la misma escala y la zona de aviso rayada en rojo
+function sensVueltas(el, S) {
+  const c = st.canal, L = S.laps, a = S.alarma[c] || {}, bajo = c === 3 || c === 4, u = CHU[c];
+  const crit = (V) => c === 7 ? (V.al[c] && isFinite(a.hi) && V.mx[c] > a.hi ? V.mx[c] : V.mn[c]) : bajo ? V.mn[c] : V.mx[c];
+  const peor = L.reduce((b, V) => { if (!isFinite(crit(V))) return b; if (!b) return V; return (bajo || (c === 7 && !V.al[c])) ? (crit(V) < crit(b) ? V : b) : (crit(V) > crit(b) ? V : b); }, null);
+  if (!peor) { el.innerHTML = '<div class="empty">Sin datos de este valor.</div>'; return; }
+  const vals = L.map(crit).filter(isFinite), lims = [a.lo, a.hi].filter(isFinite);
+  let top = Math.max(...vals, ...lims), bot = bajo ? 0 : Math.min(...vals, ...lims); const r = (top - bot) || 1;
+  if (!bajo) bot -= r * 0.9; top += r * 0.18;
+  const P = (v) => Math.max(0, Math.min(100, (v - bot) / (top - bot) * 100)).toFixed(1) + '%';
+  const nAl = L.filter((V) => V.al[c]).length, lim = [isFinite(a.lo) ? 'mín ' + fmtC(c, a.lo) : '', isFinite(a.hi) ? 'máx ' + fmtC(c, a.hi) : ''].filter(Boolean).join(' · ');
+  let h = `<div class="sh"><div class="mu" style="font-size:12px;font-weight:600;width:100%">${bajo ? 'LO MÁS BAJO' : c === 7 ? 'LO PEOR' : 'LO MÁS ALTO'} DE LA TANDA · ${esc(CHL[c].toUpperCase())}</div>
+    <div class="v n" style="color:${peor.al[c] ? COL.rd : 'inherit'}">${fmtC(c, crit(peor))} <small>${u}</small></div><div class="mu" style="font-size:13px">en la vuelta ${peor.n}</div></div>
+    <div style="font-size:13px;margin:4px 0 12px;color:${nAl ? '#ffb44d' : COL.gr}">${nAl ? `Aviso en ${nAl} de ${L.length} vueltas` : 'Todas las vueltas dentro de lo normal'}${lim ? ` <span class="mu">· límite ${lim} ${u}</span>` : ''}</div>`;
+  h += `<div class="mu" style="font-size:12px;margin-bottom:22px">${bajo ? 'Valor más bajo' : c === 7 ? 'Peor valor' : 'Valor más alto'} de cada vuelta</div><div class="plot">`;
+  h += lims.map((v) => `<div class="lim" style="bottom:${P(v)}"><em>Límite ${fmtC(c, v)} ${u}</em></div>`).join('');
+  h += L.map((V) => { const v = crit(V), al = V.al[c] > 0, col = al ? COL.rd : V === peor ? COL.ac : '#4d7fd6';
+    return `<div class="col"><b class="n" style="color:${al ? '#ff8a8a' : V === peor ? COL.ac : 'var(--tx)'}">${fmtC(c, v)}</b><span style="height:${P(v)};background:${col}"></span></div>`; }).join('');
+  h += `</div><div class="labs">${L.map((V) => `<span>V${V.n}</span>`).join('')}</div>`;
+  h += `<div class="leg"><span><i style="background:#4d7fd6"></i>Normal</span><span><i style="background:${COL.ac}"></i>${bajo ? 'El más bajo' : c === 7 ? 'El peor' : 'El más alto'} de la tanda</span><span><i style="background:${COL.rd}"></i>Dio aviso</span></div>`;
+  el.innerHTML = h;
+}
+function barras(cv, S) {
+  const {g, w, h} = lienzo(cv), c = st.canal, L = S.laps, T = 18, B = 18, ph = h - T - B, a = S.alarma[c];
+  let lo = Math.min(...L.map((V) => V.mn[c]).filter(isFinite)), hi = Math.max(...L.map((V) => V.mx[c]).filter(isFinite));
+  if (a) { if (isFinite(a.lo)) lo = Math.min(lo, a.lo); if (isFinite(a.hi)) hi = Math.max(hi, a.hi); }
+  if (!isFinite(lo)) return; const m = (hi - lo) * 0.1 || 1; lo -= m; hi += m;
+  const Y = (v) => T + ph - (v - lo) / (hi - lo) * ph, cw = (w - 8) / L.length;
+  g.font = '600 10px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  L.forEach((V, i) => { const x = 4 + cw * i + cw / 2; g.strokeStyle = '#3a404a'; g.lineWidth = Math.max(2, cw * 0.18); g.beginPath(); g.moveTo(x, Y(V.mn[c])); g.lineTo(x, Y(V.mx[c])); g.stroke();
+    g.fillStyle = COL.bl; g.beginPath(); g.arc(x, Y(V.mn[c]), 4, 0, 7); g.fill(); g.fillStyle = V.al[c] ? COL.rd : COL.ac; g.beginPath(); g.arc(x, Y(V.mx[c]), 4, 0, 7); g.fill();
+    g.fillStyle = COL.mu; g.fillText('V' + V.n, x, h - 14); });
+  if (a) for (const v of [a.lo, a.hi]) if (isFinite(v)) { g.strokeStyle = COL.rd; g.setLineDash([4, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(4, Y(v)); g.lineTo(w - 4, Y(v)); g.stroke(); g.setLineDash([]); }
+  g.textAlign = 'left'; g.fillStyle = COL.mu; g.fillText(CHL[c] + ' (' + CHU[c] + ')', 4, 2);
+}
+function progreso(cv) {
+  const {g, w, h} = lienzo(cv), L = DIA.laps, T = 12, B = 20, ph = h - T - B, lo = Math.min(...L.map((V) => V.t)) - 0.5, hi = Math.max(...L.map((V) => V.t)) + 0.5;
+  const Y = (v) => T + (v - lo) / (hi - lo) * ph, X = (i) => 10 + (w - 20) * (L.length > 1 ? i / (L.length - 1) : 0.5);
+  g.strokeStyle = COL.pu; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(10, Y(DIA.best.t)); g.lineTo(w - 10, Y(DIA.best.t)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = 'rgba(255,162,31,.5)'; g.lineWidth = 1.5; g.beginPath(); L.forEach((V, i) => i ? g.lineTo(X(i), Y(V.t)) : g.moveTo(X(i), Y(V.t))); g.stroke();
+  let tk = -1; g.font = '600 10px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+  L.forEach((V, i) => { if (V.tk !== tk) { tk = V.tk; g.fillStyle = COL.mu; g.fillText('Tanda ' + (tk + 1), X(i), h - 14); g.strokeStyle = '#23272e'; g.beginPath(); g.moveTo(X(i) - 4, T); g.lineTo(X(i) - 4, h - B); g.stroke(); }
+    g.fillStyle = V === DIA.best ? COL.pu : COL.ac; g.beginPath(); g.arc(X(i), Y(V.t), V === DIA.best ? 5 : 3, 0, 7); g.fill(); });
+  g.fillStyle = COL.pu2; g.textAlign = 'right'; g.fillText(fmtV(DIA.best.t), w - 10, Y(DIA.best.t) + 3);
+}
+
+// ---------------------------------------------------------------- DATOS DE EJEMPLO (simulados): solo si la página se abre sin la pantalla
+function demoArchivos() {
+  let sem = 7; const rnd = () => { sem = (sem * 16807) % 2147483647; return sem / 2147483647; };
+  const CP = [[0,0],[600,0],[700,40],[720,140],[640,230],[520,250],[460,330],[500,430],[430,500],[300,480],[260,380],[180,330],[60,360],[-40,300],[-60,180],[-20,60]].map(([x, y]) => [x * 1.3, y * 1.3]);
+  const pts = [];
+  for (let i = 0; i < CP.length; i++) { const p0 = CP[(i - 1 + CP.length) % CP.length], p1 = CP[i], p2 = CP[(i + 1) % CP.length], p3 = CP[(i + 2) % CP.length];
+    for (let t = 0; t < 1; t += 0.01) { const t2 = t * t, t3 = t2 * t; pts.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3))); } }
+  const P = [pts[0]]; let acc = 0;   // un punto cada 2 m
+  for (let i = 1; i <= pts.length; i++) { const a = pts[i - 1], b = pts[i % pts.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]); acc += d; while (acc >= 2) { acc -= 2; const u = 1 - acc / d; P.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } }
+  const N = P.length, R = P.map((_, i) => { const a = P[(i - 6 + N) % N], b = P[i], c = P[(i + 6) % N]; const A = Math.hypot(b[0] - a[0], b[1] - a[1]), B2 = Math.hypot(c[0] - b[0], c[1] - b[1]), C = Math.hypot(c[0] - a[0], c[1] - a[1]); const s = (A + B2 + C) / 2, ar = Math.sqrt(Math.max(1e-6, s * (s - A) * (s - B2) * (s - C))); return A * B2 * C / (4 * ar); });
+  const lat0 = 40.31, lon0 = -3.62, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110540;
+  const KR = {2:12.5, 3:17.5, 4:22.5, 5:27.5, 6:32}, gear = (v) => v < 75 ? 2 : v < 110 ? 3 : v < 145 ? 4 : v < 180 ? 5 : 6;
+  const perfil = (adh, f3) => { const v = R.map((r, i) => Math.min(205 / 3.6, Math.sqrt(adh * f3[i < N / 3 ? 0 : i < 2 * N / 3 ? 1 : 2] * Math.max(r, 5))));
+    for (let pass = 0; pass < 2; pass++) { for (let i = 1; i < N * 2; i++) { const a = (i - 1) % N, b = i % N, am = Math.max(1, 6.5 - v[a] * 0.09); v[b] = Math.min(v[b], Math.sqrt(v[a] * v[a] + 2 * am * 2)); }
+      for (let i = N * 2; i > 0; i--) { const a = i % N, b = (i - 1) % N; v[b] = Math.min(v[b], Math.sqrt(v[a] * v[a] + 2 * 10.5 * 2)); } }
+    return v; };
+  const head = (ini) => `# ZETA,1\n# circuito,Circuito de ejemplo\n# inicio,${ini}\n# meta,${lat0.toFixed(7)},${lon0.toFixed(7)},90\n# alarma,0,,130\n# alarma,1,,105\n# alarma,3,1,\n# alarma,5,,16.5\n# alarma,6,,1.6\n# alarma,7,11.5,15\n# alarma,8,,900\nt,lat,lon,kmh,rpm,marcha,vuelta,${CHN.join(',')}\n`;
+  const tanda = (ini, nv, nombre, base) => {
+    let out = head(ini), T = 0, ts = 0, ag = 82 + base * 6, ac = 88 + base * 10, tb = 0, es = 600, af = 14;
+    const lin = [], ev = [];
+    for (let lap = 1; lap <= nv; lap++) {
+      const prog = Math.min(1, (lap + base * 4) / 9), adh = 11.2 + 1.6 * prog + (rnd() - 0.5) * 0.3, v = perfil(adh, [0, 1, 2].map(() => 1 + (rnd() - 0.5) * 0.2)), cae = rnd() < 0.3;
+      const tl0 = T; const sec = [0, 0, 0];
+      for (let i = 0; i < N; i++) {
+        const dt = 2 / ((v[i] + v[(i + 1) % N]) / 2); T += dt; sec[i < N / 3 ? 0 : i < 2 * N / 3 ? 1 : 2] += dt;
+        while (ts <= T) {
+          const kmh = v[i] * 3.6, g = gear(kmh), rpm = kmh / KR[g] * 1000, acel = (v[(i + 3) % N] - v[i]) > 0.15, frena = (v[(i + 3) % N] - v[i]) < -0.4, glat = v[i] * v[i] / Math.max(R[i], 5);
+          ag += ((92 + base * 2) - ag) * 0.0006; ac += ((104 + base * 6) - ac) * 0.0005;
+          tb += ((acel ? 0.4 + rpm / 6500 : frena ? -0.55 : 0.05) - tb) * 0.12; es += ((560 + rpm * 0.045) - es) * 0.02; af += ((acel ? 12.5 : frena ? 16.2 : 14.6) - af) * 0.15;
+          const pa = 1.0 + rpm * 0.00046 - (cae && i > N * 0.6 && i < N * 0.63 ? 2.9 * Math.sin((i - N * 0.6) / (N * 0.03) * Math.PI) : 0) + (rnd() - 0.5) * 0.06;
+          const p = P[i];
+          lin.push([ts.toFixed(1), (lat0 - p[1] / ky).toFixed(7), (lon0 + p[0] / kx).toFixed(7), kmh.toFixed(1), Math.round(rpm), g, lap,
+            ac.toFixed(1), ag.toFixed(1), (34 + rnd()).toFixed(1), pa.toFixed(2), (3.0 + (rnd() - 0.5) * 0.06).toFixed(2), af.toFixed(2), tb.toFixed(2), (13.9 + (rnd() - 0.5) * 0.1).toFixed(2), Math.round(es)].join(','));
+          ts += 0.1;
+        }
+      }
+      ev.push(lin.length); lin.push(`#V,${lap},${T.toFixed(3)},${(T - tl0).toFixed(3)},${sec.map((s) => s.toFixed(3)).join(',')}`);
+    }
+    return {f:nombre, txt:out + lin.join('\n') + '\n'};
+  };
+  return [tanda('2026-12-12 10:32:05', 8, '20261212-103205.csv', 0), tanda('2026-12-12 11:48:40', 10, '20261212-114840.csv', 1), tanda('2026-12-12 13:20:15', 9, '20261212-132015.csv', 1)];
+}
+if (APP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // la app abre sin internet
+cargar();
+</script>
+</body>
+</html>
