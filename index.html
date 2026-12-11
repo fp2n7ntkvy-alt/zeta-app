@@ -357,8 +357,9 @@ function partesDe(buf, nombre) {   // un .zeta ("ZETA-TANDAS 1", línea JSON con
   if (/\.csv$/i.test(n) && /^t,lat,lon/m.test(td.decode(u.subarray(0, Math.min(u.length, 6000))))) return [['/log/' + n.replace(/\.csv$/i, '.csv'), {b:buf, t:'text/csv', n:buf.byteLength}]];
   throw 'no es un archivo de tandas ZETA';
 }
+let IMPORTANDO = false, RECARGAR = false;   // guardando tandas / hay versión nueva de la app esperando
 async function importar(lista) {   // lo elegido con «Abrir tanda» (o lo que manda la pantalla)
-  let nT = 0; const mal = [];
+  let nT = 0; const mal = []; IMPORTANDO = true;
   for (const it of lista) {
     try { const P = partesDe(it.buf, it.nombre), ahora = Date.now(); await bd('readwrite', (s) => { for (const [r, e] of P) { if (r.startsWith('/log/')) e.d = ahora; s.put(e, r); } }); nT += P.filter(([r]) => r.startsWith('/log/')).length; }
     catch (e) { mal.push(it.nombre + ': ' + e); }
@@ -366,6 +367,7 @@ async function importar(lista) {   // lo elegido con «Abrir tanda» (o lo que m
   if (nT && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // que el móvil no lo borre para hacer sitio
   await appCargar();
   aviso(nT ? `Guardada${nT === 1 ? '' : 's'} ${nT} tanda${nT === 1 ? '' : 's'} en este móvil.` : 'No se ha guardado ninguna tanda.', mal);
+  IMPORTANDO = false; if (RECARGAR) setTimeout(() => location.reload(), 3000);   // versión nueva esperando: después de ver el aviso
 }
 function aviso(txt, mal) {   // aviso abajo, encima de la barra; se quita solo o tocándolo
   let d = $('#aviso'); if (!d) { d = document.createElement('div'); d.id = 'aviso'; document.body.appendChild(d); }
@@ -1219,7 +1221,13 @@ function demoArchivos() {
   };
   return [tanda('2026-12-12 10:32:05', 8, '20261212-103205.csv', 0), tanda('2026-12-12 11:48:40', 10, '20261212-114840.csv', 1), tanda('2026-12-12 13:20:15', 9, '20261212-132015.csv', 1)];
 }
-if (APP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // la app abre sin internet
+if (APP && 'serviceWorker' in navigator) {   // la app abre sin internet
+  // Versión nueva publicada: el móvil la baja al abrir la app (o al volver a ella) con internet y la app se recarga sola,
+  // sin tener que cerrarla. Si en ese momento está guardando tandas, se recarga al terminar.
+  const habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then((r) => document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); })).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!habia || RECARGAR) return; RECARGAR = true; if (!IMPORTANDO) location.reload(); });
+}
 cargar();
 </script>
 </body>
