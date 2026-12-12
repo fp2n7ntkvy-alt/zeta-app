@@ -296,7 +296,13 @@ async function cargar() {
 }
 const SINV = new Set();   // tandas ya leídas que no tienen ninguna vuelta completa (se abren con «reco»: recorrido y sensores)
 const SSIN = new Map(), RES = new Map();   // las sin vueltas ya leídas; lo que dice la lista de cada tanda (vueltas, mejor, si es de prueba)
-function guardaRes(f, S) { RES.set(f, {nv:S.laps.length, best:S.best ? S.best.t : NaN, sim:!!S.sim}); if (!S.laps.length) { SINV.add(f); SSIN.set(f, S); } }
+const SINPLACA = /sin placa/i;   // el aviso que pone la pantalla al grabar sin placa ZETA ni OBD2 (los sensores van vacíos, nada inventado)
+const simTipo = (S) => !S.sim ? '' : SINPLACA.test(S.sim) ? 'ss' : 'dp';
+const haySens = (S) => S.ch.some((A) => A.some(isFinite));   // alguna lectura real de sensores en la tanda
+const SIN_SENS = (S) => `<div class="card mu" style="font-size:13px;line-height:1.45"><b style="color:var(--tx)">No hay datos de sensores.</b><br>${S && SINPLACA.test(S.sim || '')
+  ? 'Se grabó sin la placa ZETA ni el OBD2 conectados a la pantalla. La pantalla nunca graba valores de prueba: por eso estas casillas están vacías. Cuando grabes con la placa conectada, aquí saldrán.'
+  : 'En esta grabación no llegó ninguna lectura real de los sensores (la pantalla nunca graba valores de prueba).'}</div>`;
+function guardaRes(f, S) { RES.set(f, {nv:S.laps.length, best:S.best ? S.best.t : NaN, sim:simTipo(S)}); if (!S.laps.length) { SINV.add(f); SSIN.set(f, S); } }
 const nT = (k) => (DIA && DIA.tandas[k] && DIA.tandas[k].num) || k + 1;   // número de tanda que se enseña
 let IRN = 0;   // cambia en cada pantalla: lo que se está leyendo para la lista se para al salir de ella
 async function abrirDia(i) {
@@ -579,14 +585,14 @@ function vDia() {
       <div class="mu" style="font-size:13px;margin-top:2px">Mejor <b class="n" style="color:var(--tx)">${fmtV(S.best.t)}</b> · óptima ${fmtV(S.optima)}</div></div>
       ${S.best === B ? '<span class="tag">MEJOR</span>' : ''}<span class="mu" style="font-size:20px">›</span></a>`;
   });
-  h += `<h2>Sensores del día</h2><div class="card scroll" style="padding:6px 0"><table class="lt"><thead><tr><th>VALOR</th><th>MÍN</th><th>MÁX</th><th>AVISOS</th></tr></thead><tbody>`;
+  h += `<h2>Sensores del día</h2>`; let sd = '';
   for (let c = 0; c < 9; c++) {
     const mn = Math.min(...D.laps.map((V) => V.mn[c]).filter(isFinite)), mx = Math.max(...D.laps.map((V) => V.mx[c]).filter(isFinite));
     if (!isFinite(mn)) continue;
     const al = D.laps.reduce((a, V) => a + (V.al[c] ? 1 : 0), 0);
-    h += `<tr><td>${CHL[c]}</td><td class="n">${fmtC(c, mn)}</td><td class="n">${fmtC(c, mx)} <span class="mu" style="font-size:11px">${CHU[c]}</span></td><td class="n" style="color:${al ? '#ffb44d' : 'var(--mu)'}">${al ? al + ' vta' : '—'}</td></tr>`;
+    sd += `<tr><td>${CHL[c]}</td><td class="n">${fmtC(c, mn)}</td><td class="n">${fmtC(c, mx)} <span class="mu" style="font-size:11px">${CHU[c]}</span></td><td class="n" style="color:${al ? '#ffb44d' : 'var(--mu)'}">${al ? al + ' vta' : '—'}</td></tr>`;
   }
-  h += `</tbody></table></div>` + LIC_LINK;
+  h += (sd ? `<div class="card scroll" style="padding:6px 0"><table class="lt"><thead><tr><th>VALOR</th><th>MÍN</th><th>MÁX</th><th>AVISOS</th></tr></thead><tbody>${sd}</tbody></table></div>` : SIN_SENS(D.tandas[0])) + LIC_LINK;
   $('#app').innerHTML = h;
   if ($('#selDia')) $('#selDia').onchange = async (e) => {
     const antes = DIA.i; await abrirDia(+e.target.value);
@@ -603,7 +609,7 @@ function vDia() {
 // tandas, por día y circuito, las más nuevas arriba. Se toca una y se entra; las que no tienen ninguna vuelta completa también
 // se abren (enseñan el recorrido GPS real y los sensores). Lo que no se ha leído aún se lee poco a poco (y se para al salir).
 const infoTxt = (R) => !R ? '<span class="mu">Leyendo…</span>' : R.err ? '<span class="mu">No se ha podido leer</span>'
-  : (R.sim ? '<span style="color:#ffb44d;font-weight:700">DATOS DE PRUEBA</span> · ' : '') + (R.nv ? `<span class="mu">${R.nv} ${R.nv === 1 ? 'vuelta completa' : 'vueltas completas'}</span>` : '<span style="color:#ffb44d">Sin vueltas completas</span><span class="mu"> · ver recorrido</span>');
+  : (R.sim === 'ss' ? '<span style="color:#ffb44d;font-weight:700">SIN SENSORES</span> · ' : R.sim ? '<span style="color:#ffb44d;font-weight:700">DATOS DE PRUEBA</span> · ' : '') + (R.nv ? `<span class="mu">${R.nv} ${R.nv === 1 ? 'vuelta completa' : 'vueltas completas'}</span>` : '<span style="color:#ffb44d">Sin vueltas completas</span><span class="mu"> · ver recorrido</span>');
 const bestTxt = (R) => R && R.nv ? `<div class="mu" style="font-size:10px;font-weight:600;letter-spacing:.06em">MEJOR</div><div class="n">${fmtV(R.best)}</div>` : '';
 function vListaT() {
   const cur = DIA && DIA.tandas[st.t], n = IRN;
@@ -615,7 +621,7 @@ function vListaT() {
   if (!APP && !DEMO) h += TEVAS;
   if (DEMO || !DIAS.length) {
     h += cab(DIA.fecha + ' · ' + DIA.circuito, -1, true);
-    DIA.tandas.forEach((S, k) => { h += fila(String(k), -1, k + 1, esc(hora(S.inicio)), {nv:S.laps.length, best:S.best.t, sim:!!S.sim}); });
+    DIA.tandas.forEach((S, k) => { h += fila(String(k), -1, k + 1, esc(hora(S.inicio)), {nv:S.laps.length, best:S.best.t, sim:simTipo(S)}); });
   } else DIAS.forEach((d, i) => {
     h += cab(d.nom, i, !d.files.every((a) => SINV.has(a.f)));
     d.files.forEach((a, j) => { const I = infoArch(a.f); h += fila(a.f, i, j + 1, I.hora || (I.n ? 'nº ' + I.n : ''), RES.get(a.f)); });
@@ -664,7 +670,7 @@ async function vRecorrido(f) {
   let a = 0, b = S.n - 1; while (a < b && !isFinite(S.t[a])) a++; while (b > a && !isFinite(S.t[b])) b--;
   const dur = S.t[b] - S.t[a], km = (S.dist[S.n - 1] || 0) / 1000; let vmax = 0; for (let i = 0; i < S.n; i++) if (S.kmh[i] > vmax) vmax = S.kmh[i];
   let h = vol + `<div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em;margin:12px 2px 0">${I.dia ? I.fecha : 'SIN FECHA'}${num ? ' · TANDA ' + num : ''}${I.hora ? ' · ' + I.hora : ''}</div><h1 style="margin-top:2px">${esc(S.circuito || I.circ)}</h1>`;
-  if (S.sim) h += `<div class="card warn" style="margin-top:10px;font-size:13px;line-height:1.4"><b>Ojo: esta tanda tiene datos de prueba.</b><br>${esc(S.sim)}</div>`;
+  if (S.sim) h += `<div class="card warn" style="margin-top:10px;font-size:13px;line-height:1.4"><b>${simTipo(S) === 'ss' ? 'Ojo: esta tanda se grabó sin la placa ZETA ni el OBD2.' : 'Ojo: esta tanda tiene datos de prueba.'}</b><br>${esc(S.sim)}</div>`;
   h += `<div class="card warn" style="margin-top:10px;font-size:13px;line-height:1.45"><b>Esta tanda no tiene ninguna vuelta completa.</b><br>Para que haya tiempos hay que pasar por meta, dar la vuelta entera y volver a pasar por meta. Aquí tienes lo que sí se grabó.</div>`;
   h += `<h2>Recorrido</h2><div class="mu" style="font-size:12px;margin:-2px 2px 8px">La línea es tu GPS real, tal cual se grabó (verde = donde empezó, rojo = donde acabó).</div><canvas id="reco" style="width:100%;height:320px;display:block;background:var(--c1);border-radius:12px"></canvas>`;
   h += `<div class="card" style="margin-top:10px"><div class="grid g3"><div class="st"><div class="k">Duración</div><div class="v n">${dur >= 60 ? Math.round(dur / 60) : '<1'} <small>min</small></div></div>
@@ -672,7 +678,7 @@ async function vRecorrido(f) {
   let ts = '';
   for (let c = 0; c < 9; c++) { let mn = Infinity, mx = -Infinity; for (const v of S.ch[c]) if (isFinite(v)) { mn = Math.min(mn, v); mx = Math.max(mx, v); }
     if (isFinite(mn)) ts += `<tr><td>${CHL[c]}</td><td class="n">${fmtC(c, mn)}</td><td class="n">${fmtC(c, mx)} <span class="mu" style="font-size:11px">${CHU[c]}</span></td></tr>`; }
-  if (ts) h += `<h2>Sensores en toda la tanda</h2><div class="card scroll" style="padding:4px 0 8px"><table class="lt"><thead><tr><th>MEDIDA</th><th>MÍN</th><th>MÁX</th></tr></thead><tbody>${ts}</tbody></table></div>`;
+  h += '<h2>Sensores en toda la tanda</h2>' + (ts ? `<div class="card scroll" style="padding:4px 0 8px"><table class="lt"><thead><tr><th>MEDIDA</th><th>MÍN</th><th>MÁX</th></tr></thead><tbody>${ts}</tbody></table></div>` : SIN_SENS(S));
   $('#app').innerHTML = h + LIC_LINK;
   mapaReco($('#reco'), S);
 }
@@ -722,11 +728,11 @@ function vTanda() {
   }
   h += filaInc(R.ent, 'Entrada');
   h += `</tbody></table><div class="leg" style="padding:0 12px"><span><i style="background:${COL.pu}"></i>Mejor sector de la tanda</span><span><i style="background:${COL.ye}"></i>+0,5 s o más</span><span><span style="color:#ffb44d">●</span> Vuelta con aviso</span></div></div>`;
-  h += `<h2>Sensores por vuelta</h2><div class="mu" style="font-size:12px;margin:-2px 2px 8px">Elige un valor. Un punto naranja en el botón = esa medida dio algún aviso.</div><div class="chips" id="chips"></div><div class="card" id="sens" style="margin-top:8px"></div>`;
+  const hs = haySens(S);
+  h += `<h2>Sensores por vuelta</h2>` + (hs ? `<div class="mu" style="font-size:12px;margin:-2px 2px 8px">Elige un valor. Un punto naranja en el botón = esa medida dio algún aviso.</div><div class="chips" id="chips"></div><div class="card" id="sens" style="margin-top:8px"></div>` : SIN_SENS(S));
   $('#app').innerHTML = h;
   document.querySelectorAll('tr[data-n]').forEach((r) => r.onclick = () => { location.hash = `#vuelta/${st.t}/${r.dataset.n}`; });
-  chips($('#chips'), S, () => sensVueltas($('#sens'), S), true);
-  sensVueltas($('#sens'), S);
+  if (hs) { chips($('#chips'), S, () => sensVueltas($('#sens'), S), true); sensVueltas($('#sens'), S); }
 }
 function vVuelta() {
   const S = DIA.tandas[st.t], V = vueltaSel(), o = serie(V), i = S.laps.indexOf(V);
@@ -749,13 +755,13 @@ function vVuelta() {
     return `<tr style="cursor:pointer" onclick="location.hash='#curva/${st.t}/${V.n}/${j}'"><td>C${j + 1}</td><td class="n">${fmtS(t)}</td><td class="n" style="color:${d <= 0.005 ? COL.pu2 : d >= 0.2 ? COL.rd : COL.ye}">${d <= 0.005 ? 'MEJOR' : fmtP(d)}</td><td class="n">${Math.round(x.vmin)} <span class="mu" style="font-size:11px">km/h</span></td><td class="n">${isFinite(x.gmin) ? x.gmin + 'ª' : '—'}</td></tr>`; }).join('')}</tbody></table>
     <div class="leg" style="padding:0 12px"><span><i style="background:${COL.pu}"></i>Tu mejor del día</span><span><i style="background:${COL.ye}"></i>Hasta 0,2 s</span><span><i style="background:${COL.rd}"></i>0,2 s o más</span></div></div>`;
   { const G = gfuerzas(V); h += `<h2>Fuerzas G</h2><div class="grid g3"><div class="st"><div class="k">Frenada máx</div><div class="v n">${G.fr.toFixed(2)} <small>G</small></div></div><div class="st"><div class="k">Aceleración máx</div><div class="v n">${G.ac.toFixed(2)} <small>G</small></div></div><div class="st"><div class="k">En curva máx</div><div class="v n">${G.la.toFixed(2)} <small>G</small></div></div></div><div class="mu" style="font-size:11px;margin:6px 2px 0">Aproximadas: se calculan con la velocidad y el rumbo del GPS, no con un acelerómetro.</div>`; }
-  h += `<h2>Sensores en esta vuelta</h2><div class="grid g3">`;
+  h += `<h2>Sensores en esta vuelta</h2>`; let gs = '';
   for (let c = 0; c < 9; c++) {
     if (!isFinite(V.mx[c])) continue;
     const useMin = c === 3 || c === 4 || c === 7, val = useMin ? V.mn[c] : V.mx[c], al = V.al[c] > 0;
-    h += `<div class="st ${al ? 'warn' : ''}"><div class="k" style="${al ? 'color:#ffb44d;font-weight:600' : ''}">${CHL[c]}${al ? ' · aviso' : ''}</div><div class="v n">${fmtC(c, val)} <small>${CHU[c]} ${useMin ? 'mín' : 'máx'}</small></div></div>`;
+    gs += `<div class="st ${al ? 'warn' : ''}"><div class="k" style="${al ? 'color:#ffb44d;font-weight:600' : ''}">${CHL[c]}${al ? ' · aviso' : ''}</div><div class="v n">${fmtC(c, val)} <small>${CHU[c]} ${useMin ? 'mín' : 'máx'}</small></div></div>`;
   }
-  h += `</div><h2>Velocidad en la vuelta</h2><div class="card"><canvas id="vel" class="cv" style="height:130px"></canvas></div>`;
+  h += (gs ? `<div class="grid g3">${gs}</div>` : SIN_SENS(V.S)) + `<h2>Velocidad en la vuelta</h2><div class="card"><canvas id="vel" class="cv" style="height:130px"></canvas></div>`;
   $('#app').innerHTML = h;
   document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { st.mapa = b.dataset.m; vVuelta(); });
   const leg = {lin:`<span><i style="background:${COL.ac}"></i>Tu trazada: el GPS real de esta vuelta, en una línea fina</span>`, tra:`<span><i style="background:${COL.pu}"></i>Tu mejor del día</span><span><i style="background:${COL.ye}"></i>Hasta 0,2 s</span><span><i style="background:${COL.rd}"></i>0,2 s o más</span>`, sec:`<span><i style="background:${COL.pu}"></i>Mejor del día</span><span><i style="background:${COL.ye}"></i>Más lento</span><span>C1 92 = km/h mínimos</span>`,
