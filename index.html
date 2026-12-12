@@ -389,6 +389,7 @@ async function appCargar() {
   $('#estado').className = 'pill'; $('#estado').innerHTML = estadoTxt();
   for (let i = 0; i < DIAS.length; i++) { await abrirDia(i); if (DIA.tandas.length) break; }   // el primero con alguna vuelta completa
   if (DIA && DIA.tandas.length) { st.A = DIA.best; st.B = segunda(DIA.best); }
+  else DIA = null;   // ninguna tiene una vuelta completa (12-12): no se queda atascada en el aviso en todas las pestañas
   ir();
 }
 function instalarHTML() {
@@ -402,7 +403,9 @@ function enganchar() {
   const t = $('#traer'); if (t) t.onclick = traer;
 }
 function vAppVacia() {
-  $('#app').innerHTML = `<h1>Tus tandas, sin la pantalla</h1>${instalarHTML()}<div class="card" style="margin-top:12px;font-size:14px;line-height:1.55"><b>Cómo traerlas</b><br>1. Con el coche parado, en la pantalla: AJUSTES › CIRCUITO › <i>Ver las tandas en el móvil</i>.<br>2. Conecta el móvil a esa WiFi y abre <b>192.168.4.1</b>.<br>3. Pulsa <b>Guardar en el móvil</b>.<br>4. Vuelve aquí y pulsa <b>Abrir tanda</b>.</div>${botonesApp()}<div style="text-align:center;margin-top:16px"><a href="#" id="ejemplo" class="mu">Ver un ejemplo (datos inventados)</a></div>` + LIC_LINK;
+  const nSin = ARCH.length;   // hay tandas guardadas, pero ninguna con una vuelta completa
+  const sinV = nSin ? `<div class="card warn" style="margin-top:12px;font-size:14px;line-height:1.5"><b>${nSin === 1 ? 'Tu tanda no tiene' : `Tus ${nSin} tandas no tienen`} ninguna vuelta completa.</b><br>Sin una vuelta entera (salir de meta y volver a pasar por ella) no hay tiempos que enseñar. Están guardadas: las puedes bajar o borrar en <a href="#archivos" style="color:inherit;font-weight:700;text-decoration:underline">Archivos</a>.</div>` : '';
+  $('#app').innerHTML = `<h1>Tus tandas, sin la pantalla</h1>${instalarHTML()}${sinV}<div class="card" style="margin-top:12px;font-size:14px;line-height:1.55"><b>Cómo traerlas</b><br>1. Con el coche parado, en la pantalla: AJUSTES › CIRCUITO › <i>Ver las tandas en el móvil</i>.<br>2. Conecta el móvil a esa WiFi y abre <b>192.168.4.1</b>.<br>3. Pulsa <b>Guardar en el móvil</b>.<br>4. Vuelve aquí y pulsa <b>Abrir tanda</b>.</div>${botonesApp()}<div style="text-align:center;margin-top:16px"><a href="#" id="ejemplo" class="mu">Ver un ejemplo (datos inventados)</a></div>` + LIC_LINK;
   enganchar();
   $('#ejemplo').onclick = (e) => { e.preventDefault(); verEjemplo(); };
 }
@@ -415,7 +418,7 @@ async function vArchivosApp() {
   let L = []; try { L = await listaApp(); } catch (e) {}
   L.sort((a, b) => (infoArch(b.f).dia || '0').localeCompare(infoArch(a.f).dia || '0') || b.f.localeCompare(a.f));
   let h = `<h1>Tandas en este móvil</h1>${instalarHTML()}${DEMO ? '<div class="card warn" style="margin-top:10px;font-size:13px">Estás viendo el EJEMPLO (datos inventados). Abre una tanda para ver las tuyas.</div>' : ''}${botonesApp()}<div class="card" style="margin-top:12px;padding:6px 0">`;
-  h += L.length ? L.map((a) => `<div class="row" style="padding:8px 10px 8px 14px;border-top:1px solid #20242b;gap:6px"><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(nomArch(a.f))}</div><div class="mu" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${esc(a.f)} · ${(a.size / 1024).toFixed(0)} KB${a.d ? ' · bajada el ' + fechaCorta(a.d) : ''}</div></div><button class="btn out" style="padding:0 10px" data-csv="${esc(a.f)}">CSV</button><button class="btn out" style="padding:0 10px" data-gpx="${esc(a.f)}">GPX</button><button class="btn out" style="padding:0 12px" data-borra="${esc(a.f)}" aria-label="Borrar">✕</button></div>`).join('') : '<div class="mu" style="padding:12px 14px">Todavía no hay tandas guardadas.</div>';
+  h += L.length ? L.map((a) => `<div class="row" style="padding:8px 10px 8px 14px;border-top:1px solid #20242b;gap:6px"><div style="flex:1;min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(nomArch(a.f))}</div><div class="mu" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${SINV.has(a.f) ? '<span style="color:#ffb44d">sin vueltas completas</span> · ' : ''}${esc(a.f)} · ${(a.size / 1024).toFixed(0)} KB${a.d ? ' · bajada el ' + fechaCorta(a.d) : ''}</div></div><button class="btn out" style="padding:0 10px" data-csv="${esc(a.f)}">CSV</button><button class="btn out" style="padding:0 10px" data-gpx="${esc(a.f)}">GPX</button><button class="btn out" style="padding:0 12px" data-borra="${esc(a.f)}" aria-label="Borrar">✕</button></div>`).join('') : '<div class="mu" style="padding:12px 14px">Todavía no hay tandas guardadas.</div>';
   h += `</div><button class="btn" id="copia" style="width:100%;margin-top:12px">Copia de seguridad</button><div class="mu" style="font-size:12px;margin-top:6px;line-height:1.4">La copia es un archivo .zeta con todas las tandas y fotos. Guárdala en Archivos o en el PC. Para recuperarla: <b>Abrir tanda</b> y elígela.<br>GPX: solo posiciones y hora, para otros programas. CSV: todo, para Excel.</div>` + LIC_LINK;
   $('#app').innerHTML = h + '<div class="mu" id="verApp" style="font-size:11px;text-align:center;margin-top:10px"></div>'; enganchar();
   if (window.caches) caches.keys().then((k) => { const v = k.find((x) => x.startsWith('zeta-')); if (v && $('#verApp')) $('#verApp').textContent = 'Versión de la app: ' + v.slice(5, 11); }).catch(() => {});   // para saber si ya llegó la última
@@ -483,7 +486,7 @@ const zetaHTML = () => `<div class="card" style="margin-top:12px;font-size:13px;
 // ---------------------------------------------------------------- vistas
 function ir() {
   const vh = location.hash.slice(1).split('/')[0];
-  if (APP && !DEMO && (vh === 'archivos' || !DIA)) {   // app sin tandas abiertas: sus pantallas propias
+  if (APP && !DEMO && (vh === 'archivos' || !DIA || !DIA.tandas.length)) {   // app sin tandas abiertas (o sin ninguna vuelta completa): sus pantallas propias
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === vh));
     if (vh === 'archivos') vArchivosApp(); else if (vh === 'licencias') vLicencias(); else vAppVacia();
     window.scrollTo(0, 0); return;
@@ -616,7 +619,11 @@ function vVacio() {   // el día abierto no tiene ninguna vuelta completa: se di
   let h = `<div class="empty" style="padding-bottom:12px">${DIAS.length ? 'Aquí no hay ninguna vuelta completa.<br>Elige otra tanda:' : 'Todavía no hay vueltas completas.'}</div>`;
   if (DIAS.length) h += selTandas() + '<button class="btn pri" id="volverT" style="width:100%;margin-top:12px">Volver a mis tandas</button>';
   $('#app').innerHTML = h + LIC_LINK; engancharSelT();
-  if ($('#volverT')) $('#volverT').onclick = async () => { for (let i = 0; i < DIAS.length; i++) { await abrirDia(i); if (DIA.tandas.length) break; } if (location.hash === '#dia') ir(); else location.hash = '#dia'; };
+  if ($('#volverT')) $('#volverT').onclick = async () => {
+    for (let i = 0; i < DIAS.length; i++) { await abrirDia(i); if (DIA.tandas.length) break; }
+    if (!DIA.tandas.length) aviso('Ninguna tanda tiene todavía una vuelta completa: no hay tiempos que enseñar.', []);
+    if (location.hash === '#dia') ir(); else location.hash = '#dia';
+  };
 }
 function vTanda() {
   const S = DIA.tandas[st.t], B = S.best;
