@@ -66,6 +66,9 @@ select{font:inherit;font-size:16px;font-weight:600;height:44px;border-radius:12p
 .nav a.on{color:var(--ac)}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .warn{background:#2a1f10;color:#ffb44d}
+.tl{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin-top:8px;cursor:pointer}
+.tl.on{box-shadow:inset 0 0 0 2px var(--ac)}
+.tl .tb{text-align:right;font-size:18px;font-weight:700}
 .ro{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
 .ro b{font-size:22px}
 .empty{padding:40px 10px;text-align:center;color:var(--mu)}
@@ -100,10 +103,10 @@ select{font:inherit;font-size:16px;font-weight:600;height:44px;border-radius:12p
 <div class="top"><div class="wrap"><div class="logo">ZETA</div><div id="estado" class="pill">Cargando…</div></div></div>
 <main class="wrap" id="app"><div class="empty">Cargando datos…</div></main>
 <nav class="nav"><div class="wrap">
-<a href="#dia" data-v="dia"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Resumen</a>
 <a href="#tanda" data-v="tanda"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Tandas</a>
 <a href="#vuelta" data-v="vuelta"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>Vuelta</a>
 <a href="#comparar" data-v="comparar"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 4-7 5 5"/><path d="M3 20h18"/></svg>Comparar</a>
+<a href="#dia" data-v="dia"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Resumen</a>
 <a href="#archivos" data-v="archivos"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Archivos</a>
 </div></nav>
 <script>
@@ -274,7 +277,7 @@ function serie(V) {
 // ---------------------------------------------------------------- datos: de la pantalla o de ejemplo
 async function cargar() {
   if (APP) return appCargar();
-  if (location.hash === '#enviar') return vEnviar();   // ventana abierta por la app («Traer de la pantalla»)
+  if (location.hash === '#enviar') return vEnviar();   // ventana abierta por la app («Descargar datos de la pantalla»)
   try {
     const r = await fetch('/api/logs', {cache:'no-store'});
     if (!r.ok) throw 0;
@@ -291,12 +294,17 @@ async function cargar() {
   st.A = DIA.best; st.B = segunda(DIA.best);
   ir();
 }
-const SINV = new Set();   // tandas ya leídas que no tienen ninguna vuelta completa (en la lista salen, pero no se pueden abrir)
+const SINV = new Set();   // tandas ya leídas que no tienen ninguna vuelta completa (se abren con «reco»: recorrido y sensores)
+const SSIN = new Map(), RES = new Map();   // las sin vueltas ya leídas; lo que dice la lista de cada tanda (vueltas, mejor, si es de prueba)
+function guardaRes(f, S) { RES.set(f, {nv:S.laps.length, best:S.best ? S.best.t : NaN, sim:!!S.sim}); if (!S.laps.length) { SINV.add(f); SSIN.set(f, S); } }
+const nT = (k) => (DIA && DIA.tandas[k] && DIA.tandas[k].num) || k + 1;   // número de tanda que se enseña
+let IRN = 0;   // cambia en cada pantalla: lo que se está leyendo para la lista se para al salir de ella
 async function abrirDia(i) {
   $('#app').innerHTML = '<div class="empty">Cargando tandas…</div>';
   const ses = [];
-  for (const a of DIAS[i].files) { const r = await leer('/log/' + encodeURIComponent(a.f)); const S = leerLog(await r.text(), a.f); ses.push(S); if (!S.laps.length) SINV.add(a.f); }
+  for (const a of DIAS[i].files) { const r = await leer('/log/' + encodeURIComponent(a.f)); const S = leerLog(await r.text(), a.f); ses.push(S); guardaRes(a.f, S); }
   DIA = armarDia(ses); DIA.i = i;
+  DIA.tandas.forEach((S) => { S.num = DIAS[i].files.findIndex((a) => a.f === S.nombre) + 1; });   // «Tanda 2» = la 2ª grabada ese día, igual que en la lista
   st.A = DIA.best; st.B = segunda(DIA.best);
 }
 function segunda(V) { const L = DIA.laps.filter((x) => x !== V).sort((a, b) => a.t - b.t); return L[0] || V; }
@@ -397,14 +405,14 @@ function instalarHTML() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   return `<div class="card warn" style="margin-top:12px;font-size:13px;line-height:1.45"><b>Instala la app</b><br>${ios ? 'En Safari: botón <b>Compartir</b> › <b>Añadir a pantalla de inicio</b>.' : 'En el menú del navegador (⋮) › <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.'}<br>Ábrela siempre desde ese icono: las tandas se guardan dentro de la app y funciona sin internet.</div>`;
 }
-const botonesApp = () => `<div class="row" style="gap:8px;margin-top:12px"><label class="btn pri" style="flex:1">Abrir tanda<input type="file" id="abrir" multiple style="display:none"></label><button class="btn" id="traer" style="flex:1">Traer de la pantalla (prueba)</button></div>`;
+const botonesApp = () => `<div class="row" style="gap:8px;margin-top:12px"><label class="btn pri" style="flex:1">Abrir tanda<input type="file" id="abrir" multiple style="display:none"></label><button class="btn" id="traer" style="flex:1">Descargar datos de la pantalla</button></div>`;
 function enganchar() {
   const a = $('#abrir'); if (a) a.onchange = async () => { const L = []; for (const f of a.files) L.push({nombre:f.name, buf:await f.arrayBuffer()}); a.value = ''; if (L.length) importar(L); };
   const t = $('#traer'); if (t) t.onclick = traer;
 }
 function vAppVacia() {
   const nSin = ARCH.length;   // hay tandas guardadas, pero ninguna con una vuelta completa
-  const sinV = nSin ? `<div class="card warn" style="margin-top:12px;font-size:14px;line-height:1.5"><b>${nSin === 1 ? 'Tu tanda no tiene' : `Tus ${nSin} tandas no tienen`} ninguna vuelta completa.</b><br>Sin una vuelta entera (salir de meta y volver a pasar por ella) no hay tiempos que enseñar. Están guardadas: las puedes bajar o borrar en <a href="#archivos" style="color:inherit;font-weight:700;text-decoration:underline">Archivos</a>.</div>` : '';
+  const sinV = nSin ? `<div class="card warn" style="margin-top:12px;font-size:14px;line-height:1.5"><b>${nSin === 1 ? 'Tu tanda no tiene' : `Tus ${nSin} tandas no tienen`} ninguna vuelta completa.</b><br>Sin una vuelta entera (salir de meta y volver a pasar por ella) no hay tiempos que enseñar. Están guardadas: mira su recorrido en <a href="#tanda" style="color:inherit;font-weight:700;text-decoration:underline">Tandas</a>, o bájalas o bórralas en <a href="#archivos" style="color:inherit;font-weight:700;text-decoration:underline">Archivos</a>.</div>` : '';
   $('#app').innerHTML = `<h1>Tus tandas, sin la pantalla</h1>${instalarHTML()}${sinV}<div class="card" style="margin-top:12px;font-size:14px;line-height:1.55"><b>Cómo traerlas</b><br>1. Con el coche parado, en la pantalla: AJUSTES › CIRCUITO › <i>Ver las tandas en el móvil</i>.<br>2. Conecta el móvil a esa WiFi y abre <b>192.168.4.1</b>.<br>3. Pulsa <b>Guardar en el móvil</b>.<br>4. Vuelve aquí y pulsa <b>Abrir tanda</b>.</div>${botonesApp()}<div style="text-align:center;margin-top:16px"><a href="#" id="ejemplo" class="mu">Ver un ejemplo (datos inventados)</a></div>` + LIC_LINK;
   enganchar();
   $('#ejemplo').onclick = (e) => { e.preventDefault(); verEjemplo(); };
@@ -451,7 +459,7 @@ function gpx(S) {   // posiciones y hora (la hora de la pantalla, sin zona horar
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ZETA" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(S.circuito || S.nombre)}</name><trkseg>\n${pl}</trkseg></trk>\n</gpx>\n`;
 }
-// «Traer de la pantalla» (EN PRUEBA): la app abre la página de la pantalla en otra ventana y esta, si tú le das a Enviar, le pasa
+// «Descargar datos de la pantalla» (antes «Traer de la pantalla (prueba)», 12-12): la app abre la página de la pantalla en otra ventana y esta, si tú le das a Enviar, le pasa
 // las tandas. Entre ventanas el navegador sí deja. Si el móvil no lo permite, queda «Guardar en el móvil» + «Abrir tanda».
 function traer() {
   const w = window.open(PANTALLA + '/#enviar', 'zeta_pantalla');
@@ -466,7 +474,7 @@ function traer() {
 }
 function vEnviar() {   // (en la pantalla) ventana abierta por la app: manda las tandas solo si tú le das a Enviar
   const app = $('#app'); $('#estado').innerHTML = '● Pantalla ZETA';
-  if (!window.opener) { app.innerHTML = '<div class="empty">Esta página se abre desde la app ZETA («Traer de la pantalla»).<br><br><a href="/" class="btn">Ver las tandas aquí</a></div>'; return; }
+  if (!window.opener) { app.innerHTML = '<div class="empty">Esta página se abre desde la app ZETA («Descargar datos de la pantalla»).<br><br><a href="/" class="btn">Ver las tandas aquí</a></div>'; return; }
   app.innerHTML = '<div class="empty">Esperando a la app ZETA…</div>';
   let origen = null;
   addEventListener('message', (ev) => {
@@ -485,13 +493,19 @@ const zetaHTML = () => `<div class="card" style="margin-top:12px;font-size:13px;
 
 // ---------------------------------------------------------------- vistas
 function ir() {
-  const vh = location.hash.slice(1).split('/')[0];
+  const h = location.hash.slice(1).split('/'), vh = h[0]; IRN++;
+  const hayT = DEMO ? DIA && DIA.tandas.length : DIAS.length;   // hay tandas guardadas (con o sin vueltas)
+  if (hayT && (vh === '' || (vh === 'tanda' && !h[1]) || vh === 'reco')) {   // pestaña Tandas (la primera, 12-12): la lista de todas; «reco» = una sin vueltas completas
+    st.vista = vh === 'reco' ? 'reco' : 'lista'; document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === 'tanda'));
+    if (vh === 'reco') vRecorrido(decodeURIComponent(h[1] || '')); else vListaT();
+    window.scrollTo(0, 0); return;
+  }
   if (APP && !DEMO && (vh === 'archivos' || !DIA || !DIA.tandas.length)) {   // app sin tandas abiertas (o sin ninguna vuelta completa): sus pantallas propias
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === vh));
     if (vh === 'archivos') vArchivosApp(); else if (vh === 'licencias') vLicencias(); else vAppVacia();
     window.scrollTo(0, 0); return;
   }
-  const h = location.hash.slice(1).split('/'); st.vista = h[0] || 'dia';
+  st.vista = h[0] || 'dia';
   if (h[1] !== undefined && h[1] !== '') st.t = Math.min(+h[1] || 0, DIA.tandas.length - 1);
   if (h[2] !== undefined) st.v = +h[2];
   if (h[3] !== undefined) st.j = +h[3] || 0;
@@ -501,11 +515,12 @@ function ir() {
   if (st.vista === 'curva' || st.vista === 'repe') { st.vz = {z:1, x:0, y:0}; st.cur = 0.5; }
   const f = {dia:vDia, tanda:vTanda, vuelta:vVuelta, curva:vCurva, comparar:vComparar, archivos:vArchivos, licencias:vLicencias, repe:vRepe}[st.vista] || vDia;
   f(); window.scrollTo(0, 0);
-  if (!APP && !DEMO && st.vista === 'dia') $('#app').insertAdjacentHTML('afterbegin', '<a href="#archivos" class="card" style="display:block;margin-top:10px;font-size:13px;color:inherit;text-decoration:none">📲 <b>¿Te vas?</b> Guarda las tandas en el móvil y míralas luego sin la pantalla ›</a>');
+  if (!APP && !DEMO && st.vista === 'dia') $('#app').insertAdjacentHTML('afterbegin', TEVAS);
   const ep = $('#estado'); if (ep && !DEMO) { if (DIA.sim && DIA.sim.length) { ep.className = 'pill demo'; ep.textContent = (APP ? 'En este móvil' : 'Pantalla ZETA') + ' · OJO: hay datos de prueba'; } else if (ep.classList.contains('demo')) { ep.className = 'pill'; ep.innerHTML = estadoTxt(); } }
   if (DIA.sim && DIA.sim.length) $('#app').insertAdjacentHTML('afterbegin', `<div class="card warn" style="margin-top:10px;font-size:13px;line-height:1.4"><b>Ojo: no todo es real en este día.</b><br>${DIA.sim.map(esc).join('<br>')}</div>`);   // nunca datos de prueba como si fueran reales
 }
 window.addEventListener('hashchange', ir);
+const TEVAS = '<a href="#archivos" class="card" style="display:block;margin-top:10px;font-size:13px;color:inherit;text-decoration:none">📲 <b>¿Te vas?</b> Guarda las tandas en el móvil y míralas luego sin la pantalla ›</a>';
 const vueltaSel = () => { const S = DIA.tandas[st.t]; return S.laps.find((V) => V.n === st.v) || S.best; };
 const colSec = (v, b) => v <= b + 0.001 ? COL.pu2 : (v - b >= 0.5 ? COL.ye : '#e6e9ee');
 
@@ -531,10 +546,10 @@ function vDia() {
   let h = `<div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em;margin-top:14px">RESUMEN DEL DÍA</div><h1 style="margin-top:2px">${esc(D.circuito)}</h1><div class="mu" style="font-size:13px">${esc(D.fecha)} · ${D.tandas.length} ${D.tandas.length === 1 ? 'tanda' : 'tandas'} · ${D.laps.length} vueltas · ${Math.round(tot / 60)} min en pista</div>`;
   // 12-12 (Héctor: «tengo seleccionada otra tanda y ahí me sale otra»): se dice que esto junta todas las tandas del día
   if (D.tandas.length > 1) { const tk = Math.min(st.t || 0, D.tandas.length - 1);
-    h += `<div class="card" style="margin-top:10px;font-size:13px;line-height:1.45">Aquí se juntan las <b>${D.tandas.length} tandas</b> de este día: la mejor vuelta y los consejos salen de todas.<br>Tienes elegida la <b>Tanda ${tk + 1}</b>: <a href="#tanda/${tk}" style="color:inherit;font-weight:700;text-decoration:underline">ver solo esa tanda</a>.</div>`; }
-  if (!DEMO && DIAS.length > 1) h += `<div style="margin-top:10px"><select id="selDia">${DIAS.map((d, i) => `<option value="${i}" ${i === D.i ? 'selected' : ''} ${d.files.every((a) => SINV.has(a.f)) ? 'disabled' : ''}>${esc(d.nom)} · ${d.files.length} ${d.files.length === 1 ? 'tanda' : 'tandas'}</option>`).join('')}</select></div>`;
+    h += `<div class="card" style="margin-top:10px;font-size:13px;line-height:1.45">Aquí se juntan las <b>${D.tandas.length} tandas</b> de este día: la mejor vuelta y los consejos salen de todas.<br>Tienes elegida la <b>Tanda ${nT(tk)}</b>: <a href="#tanda/${tk}" style="color:inherit;font-weight:700;text-decoration:underline">ver solo esa tanda</a>.</div>`; }
+  if (!DEMO && DIAS.length > 1) h += `<div style="margin-top:10px"><select id="selDia">${DIAS.map((d, i) => `<option value="${i}" ${i === D.i ? 'selected' : ''} ${d.files.every((a) => SINV.has(a.f)) ? 'disabled' : ''}>${esc(d.nom)} · ${d.files.length} ${d.files.length === 1 ? 'tanda' : 'tandas'}${d.files.every((a) => SINV.has(a.f)) ? ' · sin vueltas completas' : ''}</option>`).join('')}</select></div>`;
   h += `<a class="card" href="#vuelta/${B.tk}/${B.n}" style="display:block;margin-top:12px;color:inherit;text-decoration:none">
-    <div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em">MEJOR VUELTA DEL DÍA${D.tandas.length > 1 ? ` · FUE EN LA TANDA ${B.tk + 1}` : ''} · VUELTA ${B.n}</div>
+    <div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em">MEJOR VUELTA DEL DÍA${D.tandas.length > 1 ? ` · FUE EN LA TANDA ${nT(B.tk)}` : ''} · VUELTA ${B.n}</div>
     <div class="row" style="margin-top:4px"><div class="big n">${fmtV(B.t)}</div><div class="sp"></div><canvas id="mini" style="width:110px;height:80px"></canvas></div>
     <div style="font-size:13px;color:${COL.pu2};margin-top:6px">Vuelta óptima <b class="n">${fmtV(D.optima)}</b> · te faltan ${(B.t - D.optima).toFixed(2).replace('.', ',')} s</div>
     <div class="mu" style="font-size:11px;margin-top:2px">La óptima junta tus mejores tramos del día (uno por curva).</div>
@@ -554,13 +569,13 @@ function vDia() {
       <div class="opl"><span>Empiezas a frenar</span><b class="n">${fr}</b></div>
       <div class="opl"><span>Paso por curva</span><b class="n">${Math.round(p.x.vmin)} km/h <span class="mu" style="font-weight:500">· mejor ${Math.round(p.y.vmin)}</span></b></div>
       <div class="opl"><span>Salida</span><b class="n">${Math.round(p.x.sal)} km/h <span class="mu" style="font-weight:500">· mejor ${Math.round(p.y.sal)}</span></b></div>
-      <div class="mu" style="font-size:11px;margin-top:4px">Tu mejor en esta curva: V${p.R.n} de la tanda ${p.R.tk + 1}. Toca para verla sobre la foto.</div></div></a>`;
+      <div class="mu" style="font-size:11px;margin-top:4px">Tu mejor en esta curva: V${p.R.n} de la tanda ${nT(p.R.tk)}. Toca para verla sobre la foto.</div></div></a>`;
   });
   h += `<h2>Cómo has ido mejorando</h2><div class="card"><canvas id="prog" class="cv" style="height:150px"></canvas><div class="leg"><span><i style="background:${COL.ac}"></i>Cada vuelta</span><span><i style="background:${COL.pu}"></i>Mejor del día</span></div></div>`;
   h += `<h2>Tandas</h2>`;
   D.tandas.forEach((S, k) => {
     h += `<a class="card ses" href="#tanda/${k}" style="color:inherit;text-decoration:none"><canvas id="tm${k}" style="width:64px;height:48px;flex:none"></canvas>
-      <div style="flex:1;min-width:0"><div style="font-weight:700">Tanda ${k + 1} <span class="mu" style="font-weight:500">· ${esc(hora(S.inicio))} · ${S.laps.length} vueltas</span></div>
+      <div style="flex:1;min-width:0"><div style="font-weight:700">Tanda ${nT(k)} <span class="mu" style="font-weight:500">· ${esc(hora(S.inicio))} · ${S.laps.length} vueltas</span></div>
       <div class="mu" style="font-size:13px;margin-top:2px">Mejor <b class="n" style="color:var(--tx)">${fmtV(S.best.t)}</b> · óptima ${fmtV(S.optima)}</div></div>
       ${S.best === B ? '<span class="tag">MEJOR</span>' : ''}<span class="mu" style="font-size:20px">›</span></a>`;
   });
@@ -584,53 +599,106 @@ function vDia() {
   D.tandas.forEach((S, k) => mapa($('#tm' + k), S.best, {mini:true, gris:true}));
   progreso($('#prog'));
 }
-// Desplegable con TODAS las tandas guardadas (de todos los días y circuitos): eliges una y entras en ella
-function selTandas() {
-  // cada opción dice de qué día es, para que se entienda también con el desplegable cerrado
-  const dCorto = (f) => { const I = infoArch(f); return I.dia ? I.fecha.slice(0, 5) : 'Sin fecha'; };
-  const cur = DIA && DIA.tandas[st.t], txt = (S, k) => { const I = infoArch(S.nombre), hh = hora(S.inicio);
-    return `${DEMO ? '' : dCorto(S.nombre) + ' · '}Tanda ${k + 1}${hh ? ' · ' + hh : (I.n ? ' · nº ' + I.n : '')} · ${S.laps.length} ${S.laps.length === 1 ? 'vuelta' : 'vueltas'}`; };
-  if (DEMO || !DIAS.length) return `<select id="selT">${DIA.tandas.map((S, k) => `<option value="-1|${k}" ${S === cur ? 'selected' : ''}>${txt(S, k)}</option>`).join('')}</select>`;
-  const sinV = (a) => { const I = infoArch(a.f); return `<option disabled>${dCorto(a.f)}${I.hora ? ' · ' + I.hora : (I.n ? ' · nº ' + I.n : '')} · sin vueltas completas</option>`; };
-  let h = `<select id="selT">${cur ? '' : '<option value="" selected disabled>Elige una tanda…</option>'}`;
-  DIAS.forEach((d, i) => {
-    h += `<optgroup label="${esc(d.nom)}">`;
-    if (DIA && DIA.i === i) { DIA.tandas.forEach((S, k) => { h += `<option value="${i}|${esc(S.nombre)}" ${S === cur ? 'selected' : ''}>${txt(S, k)}</option>`; }); d.files.filter((a) => SINV.has(a.f)).forEach((a) => { h += sinV(a); }); }
-    else d.files.forEach((a, j) => { const I = infoArch(a.f); h += SINV.has(a.f) ? sinV(a) : `<option value="${i}|${esc(a.f)}">${dCorto(a.f)} · Tanda ${j + 1}${I.hora ? ' · ' + I.hora : (I.n ? ` · nº ${I.n}` : '')}</option>`; });
-    h += '</optgroup>';
+// Pestaña Tandas (12-12, Héctor: «que salgan las tandas guardadas y puedas acceder a la que quieras desde ahí»): todas las
+// tandas, por día y circuito, las más nuevas arriba. Se toca una y se entra; las que no tienen ninguna vuelta completa también
+// se abren (enseñan el recorrido GPS real y los sensores). Lo que no se ha leído aún se lee poco a poco (y se para al salir).
+const infoTxt = (R) => !R ? '<span class="mu">Leyendo…</span>' : R.err ? '<span class="mu">No se ha podido leer</span>'
+  : (R.sim ? '<span style="color:#ffb44d;font-weight:700">DATOS DE PRUEBA</span> · ' : '') + (R.nv ? `<span class="mu">${R.nv} ${R.nv === 1 ? 'vuelta completa' : 'vueltas completas'}</span>` : '<span style="color:#ffb44d">Sin vueltas completas</span><span class="mu"> · ver recorrido</span>');
+const bestTxt = (R) => R && R.nv ? `<div class="mu" style="font-size:10px;font-weight:600;letter-spacing:.06em">MEJOR</div><div class="n">${fmtV(R.best)}</div>` : '';
+function vListaT() {
+  const cur = DIA && DIA.tandas[st.t], n = IRN;
+  const fila = (f, i, num, hh, R) => `<a class="card tl${cur && cur.nombre === f ? ' on' : ''}" data-f="${esc(f)}" data-i="${i}">
+    <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:16px">Tanda ${num}${hh ? ` <span class="mu" style="font-weight:500;font-size:14px">· ${hh}</span>` : ''}</div>
+    <div class="ti" style="font-size:12px;margin-top:3px">${infoTxt(R)}</div></div><div class="tb">${bestTxt(R)}</div><span class="mu" style="font-size:22px;line-height:1">›</span></a>`;
+  const cab = (txt, i, res) => `<div class="row" style="margin:20px 2px 0"><div style="font-weight:700;font-size:15px;min-width:0">${esc(txt)}</div><span class="sp"></span>${res ? `<a class="mu" data-res="${i}" style="font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">Resumen del día ›</a>` : ''}</div>`;
+  let h = `<h1>Tus tandas</h1><div class="mu" style="font-size:13px">Toca una para ver todos sus detalles. Las más nuevas, arriba.</div>`;
+  if (!APP && !DEMO) h += TEVAS;
+  if (DEMO || !DIAS.length) {
+    h += cab(DIA.fecha + ' · ' + DIA.circuito, -1, true);
+    DIA.tandas.forEach((S, k) => { h += fila(String(k), -1, k + 1, esc(hora(S.inicio)), {nv:S.laps.length, best:S.best.t, sim:!!S.sim}); });
+  } else DIAS.forEach((d, i) => {
+    h += cab(d.nom, i, !d.files.every((a) => SINV.has(a.f)));
+    d.files.forEach((a, j) => { const I = infoArch(a.f); h += fila(a.f, i, j + 1, I.hora || (I.n ? 'nº ' + I.n : ''), RES.get(a.f)); });
   });
-  return h + '</select>';
-}
-function engancharSelT() {
-  const sel = $('#selT'); if (!sel) return;
-  sel.onchange = async (e) => {
-    const v = e.target.value, p = v.indexOf('|'), i = +v.slice(0, p), f = v.slice(p + 1);
-    let k = +f;
-    if (i >= 0) {
-      const antes = DIA ? DIA.i : -1;
-      if (!DIA || DIA.i !== i) await abrirDia(i);
-      k = DIA.tandas.findIndex((x) => x.nombre === f);
-      if (k < 0) {   // no tiene ninguna vuelta completa: se vuelve a lo que había y se avisa
-        if (antes >= 0 && antes !== i) await abrirDia(antes);
-        aviso('Esa tanda no tiene ninguna vuelta completa: no hay nada que enseñar. Elige otra.', []); ir(); return;
-      }
+  $('#app').innerHTML = h + LIC_LINK;
+  document.querySelectorAll('.tl').forEach((a) => a.onclick = () => abrirT(+a.dataset.i, a.dataset.f));
+  document.querySelectorAll('[data-res]').forEach((a) => a.onclick = async () => {
+    const i = +a.dataset.res, antes = DIA ? DIA.i : -1;
+    if (i >= 0 && (!DIA || DIA.i !== i)) await abrirDia(i);
+    if (!DIA || !DIA.tandas.length) { if (antes >= 0 && antes !== i) await abrirDia(antes); aviso('Ese día no tiene ninguna vuelta completa: no hay resumen que enseñar.', []); vListaT(); return; }
+    irA('#dia');
+  });
+  if (DEMO || !DIAS.length) return;
+  (async () => {   // poco a poco, lo que falta por leer
+    for (const d of DIAS) for (const a of d.files) {
+      if (RES.has(a.f)) continue; if (IRN !== n) return;
+      try { const S = leerLog(await (await leer('/log/' + encodeURIComponent(a.f))).text(), a.f); guardaRes(a.f, S); } catch (e) { RES.set(a.f, {err:true}); }
+      if (IRN !== n) return;
+      const el = [...document.querySelectorAll('.tl')].find((x) => x.dataset.f === a.f);
+      if (el) { el.querySelector('.ti').innerHTML = infoTxt(RES.get(a.f)); el.querySelector('.tb').innerHTML = bestTxt(RES.get(a.f)); }
     }
-    if (location.hash === '#tanda/' + k) ir(); else location.hash = '#tanda/' + k;
-  };
+  })();
 }
-function vVacio() {   // el día abierto no tiene ninguna vuelta completa: se dice y se puede elegir otra tanda
-  let h = `<div class="empty" style="padding-bottom:12px">${DIAS.length ? 'Aquí no hay ninguna vuelta completa.<br>Elige otra tanda:' : 'Todavía no hay vueltas completas.'}</div>`;
-  if (DIAS.length) h += selTandas() + '<button class="btn pri" id="volverT" style="width:100%;margin-top:12px">Volver a mis tandas</button>';
-  $('#app').innerHTML = h + LIC_LINK; engancharSelT();
-  if ($('#volverT')) $('#volverT').onclick = async () => {
-    for (let i = 0; i < DIAS.length; i++) { await abrirDia(i); if (DIA.tandas.length) break; }
-    if (!DIA.tandas.length) aviso('Ninguna tanda tiene todavía una vuelta completa: no hay tiempos que enseñar.', []);
-    if (location.hash === '#dia') ir(); else location.hash = '#dia';
-  };
+const irA = (hs) => { if (location.hash === hs) ir(); else location.hash = hs; };
+async function abrirT(i, f) {   // entra en una tanda de la lista
+  if (i < 0) { irA('#tanda/' + f); return; }   // ejemplo: f = su número
+  if (SINV.has(f)) { irA('#reco/' + f); return; }
+  const antes = DIA ? DIA.i : -1;
+  if (!DIA || DIA.i !== i) await abrirDia(i);
+  const k = DIA.tandas.findIndex((x) => x.nombre === f);
+  if (k < 0) { if (!DIA.tandas.length && antes >= 0 && antes !== i) await abrirDia(antes); irA('#reco/' + f); return; }
+  irA('#tanda/' + k);
+}
+// Una tanda sin ninguna vuelta completa: no hay tiempos, pero sí lo que se grabó (recorrido GPS real y sensores)
+async function vRecorrido(f) {
+  const n = IRN; let S = SSIN.get(f);
+  if (!S) {
+    $('#app').innerHTML = '<div class="empty">Cargando la tanda…</div>';
+    try { S = leerLog(await (await leer('/log/' + encodeURIComponent(f))).text(), f); guardaRes(f, S); } catch (e) { S = null; }
+    if (IRN !== n) return;
+  }
+  const vol = '<div class="row" style="margin-top:10px"><a class="btn" href="#tanda">‹ Todas las tandas</a></div>';
+  if (!S || !S.n) { $('#app').innerHTML = vol + '<div class="empty">No se ha podido leer esa tanda (o está vacía).</div>'; return; }
+  if (S.laps.length) { abrirT(DIAS.findIndex((d) => d.files.some((a) => a.f === f)), f); return; }   // sí tiene vueltas: a su página normal
+  const di = DIAS.findIndex((d) => d.files.some((a) => a.f === f)), num = di >= 0 ? DIAS[di].files.findIndex((a) => a.f === f) + 1 : 0, I = infoArch(f);
+  let a = 0, b = S.n - 1; while (a < b && !isFinite(S.t[a])) a++; while (b > a && !isFinite(S.t[b])) b--;
+  const dur = S.t[b] - S.t[a], km = (S.dist[S.n - 1] || 0) / 1000; let vmax = 0; for (let i = 0; i < S.n; i++) if (S.kmh[i] > vmax) vmax = S.kmh[i];
+  let h = vol + `<div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em;margin:12px 2px 0">${I.dia ? I.fecha : 'SIN FECHA'}${num ? ' · TANDA ' + num : ''}${I.hora ? ' · ' + I.hora : ''}</div><h1 style="margin-top:2px">${esc(S.circuito || I.circ)}</h1>`;
+  if (S.sim) h += `<div class="card warn" style="margin-top:10px;font-size:13px;line-height:1.4"><b>Ojo: esta tanda tiene datos de prueba.</b><br>${esc(S.sim)}</div>`;
+  h += `<div class="card warn" style="margin-top:10px;font-size:13px;line-height:1.45"><b>Esta tanda no tiene ninguna vuelta completa.</b><br>Para que haya tiempos hay que pasar por meta, dar la vuelta entera y volver a pasar por meta. Aquí tienes lo que sí se grabó.</div>`;
+  h += `<h2>Recorrido</h2><div class="mu" style="font-size:12px;margin:-2px 2px 8px">La línea es tu GPS real, tal cual se grabó (verde = donde empezó, rojo = donde acabó).</div><canvas id="reco" style="width:100%;height:320px;display:block;background:var(--c1);border-radius:12px"></canvas>`;
+  h += `<div class="card" style="margin-top:10px"><div class="grid g3"><div class="st"><div class="k">Duración</div><div class="v n">${dur >= 60 ? Math.round(dur / 60) : '<1'} <small>min</small></div></div>
+    <div class="st"><div class="k">Distancia</div><div class="v n">${km.toFixed(1).replace('.', ',')} <small>km</small></div></div><div class="st"><div class="k">Vel. máx</div><div class="v n">${Math.round(vmax)} <small>km/h</small></div></div></div></div>`;
+  let ts = '';
+  for (let c = 0; c < 9; c++) { let mn = Infinity, mx = -Infinity; for (const v of S.ch[c]) if (isFinite(v)) { mn = Math.min(mn, v); mx = Math.max(mx, v); }
+    if (isFinite(mn)) ts += `<tr><td>${CHL[c]}</td><td class="n">${fmtC(c, mn)}</td><td class="n">${fmtC(c, mx)} <span class="mu" style="font-size:11px">${CHU[c]}</span></td></tr>`; }
+  if (ts) h += `<h2>Sensores en toda la tanda</h2><div class="card scroll" style="padding:4px 0 8px"><table class="lt"><thead><tr><th>MEDIDA</th><th>MÍN</th><th>MÁX</th></tr></thead><tbody>${ts}</tbody></table></div>`;
+  $('#app').innerHTML = h + LIC_LINK;
+  mapaReco($('#reco'), S);
+}
+function mapaReco(cv, S) {   // recorrido GPS de una tanda entera (sin vueltas): punto a punto, sin suavizar ni inventar nada
+  if (!cv) return; cv._redraw = () => mapaReco(cv, S); const {g, w, h} = lienzo(cv);
+  const I = []; for (let i = 0; i < S.n; i++) if (isFinite(S.lat[i]) && isFinite(S.lon[i]) && (S.lat[i] || S.lon[i])) I.push(i);
+  if (I.length < 2) { g.fillStyle = COL.mu; g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText('Sin posiciones GPS en esta tanda', w / 2, h / 2); return; }
+  let la0 = 0, lo0 = 0; for (const i of I) { la0 += S.lat[i]; lo0 += S.lon[i]; } la0 /= I.length; lo0 /= I.length;
+  const kx = Math.cos(la0 * Math.PI / 180) * 111320, ky = 110540; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const i of I) { const x = (S.lon[i] - lo0) * kx, y = -(S.lat[i] - la0) * ky; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const pad = 26, s = Math.min((w - 2 * pad) / (x1 - x0 || 1), (h - 2 * pad) / (y1 - y0 || 1)), ox = (w - (x1 - x0) * s) / 2, oy = (h - (y1 - y0) * s) / 2;
+  const LL = (la, lo) => [ox + ((lo - lo0) * kx - x0) * s, oy + (-(la - la0) * ky - y0) * s];
+  const SA = st.sat ? satDe(S) : null;
+  if (SA) { const p = LL(SA.la0, SA.lo0), q = LL(SA.la1, SA.lo1); g.imageSmoothingEnabled = true; g.drawImage(SA.img, p[0], p[1], q[0] - p[0], q[1] - p[1]); g.fillStyle = 'rgba(6,8,12,.3)'; g.fillRect(0, 0, w, h); }
+  const linea = (col, lw) => { g.beginPath(); let ant = -1e9; for (const i of I) { const [x, y] = LL(S.lat[i], S.lon[i]); if (i - ant < 50) g.lineTo(x, y); else g.moveTo(x, y); ant = i; }   // hueco de más de 50 filas sin GPS: no se une
+    g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); };
+  linea('rgba(0,0,0,.6)', 6); linea(COL.ac, 3.5);
+  for (const [i, col] of [[I[0], COL.gr], [I[I.length - 1], COL.rd]]) { const [x, y] = LL(S.lat[i], S.lon[i]); g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); }
+  credito(g, w, h, false, SA, S);
+}
+function vVacio() {   // el día abierto no tiene ninguna vuelta completa: se dice y se va a la lista
+  $('#app').innerHTML = `<div class="empty" style="padding-bottom:14px">${DIAS.length ? 'Aquí no hay ninguna vuelta completa.' : 'Todavía no hay vueltas completas.'}</div>${DIAS.length ? '<a class="btn pri" href="#tanda" style="width:100%">Ver todas mis tandas</a>' : ''}` + LIC_LINK;
 }
 function vTanda() {
   const S = DIA.tandas[st.t], B = S.best;
-  let h = `<div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em;margin:14px 2px 6px">ELIGE LA TANDA (${DEMO || !DIAS.length ? DIA.tandas.length : ARCH.length} GUARDADAS)</div>${selTandas()}`;
+  let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#tanda">‹ Todas las tandas</a></div><div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em;margin:12px 2px 0">${esc(DIA.fecha)} · ${esc(S.circuito || DIA.circuito)}</div><h1 style="margin-top:2px">Tanda ${nT(st.t)}${hora(S.inicio) ? ' <span class="mu" style="font-weight:500">· ' + esc(hora(S.inicio)) + '</span>' : ''}</h1>`;
   h += `<a class="card" href="#vuelta/${st.t}/${B.n}" style="display:block;margin-top:12px;color:inherit;text-decoration:none">
     <div class="mu" style="font-size:12px;font-weight:600;letter-spacing:.06em">MEJOR VUELTA · V${B.n} · ${esc(hora(S.inicio))}</div>
     <div class="big n" style="margin-top:4px">${fmtV(B.t)}</div>
@@ -656,7 +724,6 @@ function vTanda() {
   h += `</tbody></table><div class="leg" style="padding:0 12px"><span><i style="background:${COL.pu}"></i>Mejor sector de la tanda</span><span><i style="background:${COL.ye}"></i>+0,5 s o más</span><span><span style="color:#ffb44d">●</span> Vuelta con aviso</span></div></div>`;
   h += `<h2>Sensores por vuelta</h2><div class="mu" style="font-size:12px;margin:-2px 2px 8px">Elige un valor. Un punto naranja en el botón = esa medida dio algún aviso.</div><div class="chips" id="chips"></div><div class="card" id="sens" style="margin-top:8px"></div>`;
   $('#app').innerHTML = h;
-  engancharSelT();
   document.querySelectorAll('tr[data-n]').forEach((r) => r.onclick = () => { location.hash = `#vuelta/${st.t}/${r.dataset.n}`; });
   chips($('#chips'), S, () => sensVueltas($('#sens'), S), true);
   sensVueltas($('#sens'), S);
@@ -664,14 +731,14 @@ function vTanda() {
 function vVuelta() {
   const S = DIA.tandas[st.t], V = vueltaSel(), o = serie(V), i = S.laps.indexOf(V);
   const prev = S.laps[i - 1], next = S.laps[i + 1];
-  let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#tanda/${st.t}">‹ Tanda ${st.t + 1}</a><div class="sp" style="text-align:center;font-weight:700">Vuelta ${V.n} <span class="mu" style="font-weight:500">de ${S.laps.length}</span></div>
+  let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#tanda/${st.t}">‹ Tanda ${nT(st.t)}</a><div class="sp" style="text-align:center;font-weight:700">Vuelta ${V.n} <span class="mu" style="font-weight:500">de ${S.laps.length}</span></div>
     <a class="btn" ${prev ? `href="#vuelta/${st.t}/${prev.n}"` : 'style="opacity:.3"'} aria-label="Vuelta anterior">‹</a><a class="btn" ${next ? `href="#vuelta/${st.t}/${next.n}"` : 'style="opacity:.3"'} aria-label="Vuelta siguiente">›</a></div>`;
   h += `<div class="row" style="margin-top:8px;align-items:flex-end"><div class="big n">${fmtV(V.t)}</div><div style="padding-bottom:4px">${V === DIA.best ? '<span class="tag">MEJOR DEL DÍA</span><br>' : V === S.best ? '<span class="tag">MEJOR DE LA TANDA</span><br>' : ''}<span style="font-size:12px;color:${COL.pu2}">+${(V.t - DIA.optima).toFixed(2).replace('.', ',')} s sobre la óptima del día</span></div></div>`;
   h += `<div class="seg" style="margin-top:12px"><button data-m="lin" class="${st.mapa === 'lin' ? 'on' : ''}">Trazada</button><button data-m="sec" class="${st.mapa === 'sec' ? 'on' : ''}">Sectores</button><button data-m="tra" class="${st.mapa === 'tra' ? 'on' : ''}">Curvas</button><button data-m="vel" class="${st.mapa === 'vel' ? 'on' : ''}">Velocidad</button><button data-m="fre" class="${st.mapa === 'fre' ? 'on' : ''}">Frenada</button><button data-m="vs" class="${st.mapa === 'vs' ? 'on' : ''}">Vueltas</button></div>`;
   if (st.pkV !== V) { st.pk = -1; st.pkV = V; }   // otra vuelta: sin punto tocado
-  const R = V === DIA.best ? segunda(V) : DIA.best, nomR = R === V ? '' : (V === DIA.best ? 'tu 2ª mejor vuelta real' : 'tu mejor vuelta real') + ` (T${R.tk + 1}·V${R.n})`;
+  const R = V === DIA.best ? segunda(V) : DIA.best, nomR = R === V ? '' : (V === DIA.best ? 'tu 2ª mejor vuelta real' : 'tu mejor vuelta real') + ` (T${nT(R.tk)}·V${R.n})`;
   if (!st.vsUser) st.vs = R !== V ? [R] : [];   // hasta que elija él: esta vuelta contra la mejor real (o la 2ª si esta es la mejor)
-  const vs = st.vs.filter((x) => x !== V && DIA.laps.includes(x)).slice(0, 6), COLV = [COL.pu, COL.bl, COL.gr, '#ff6fae', '#3fd0d8', COL.ye], nomV = (x) => `T${x.tk + 1}·V${x.n}`;
+  const vs = st.vs.filter((x) => x !== V && DIA.laps.includes(x)).slice(0, 6), COLV = [COL.pu, COL.bl, COL.gr, '#ff6fae', '#3fd0d8', COL.ye], nomV = (x) => `T${nT(x.tk)}·V${x.n}`;
   if (st.mapa === 'vs') h += `<div class="mu" style="font-size:12px;margin:10px 2px 6px">Elige las vueltas que quieres ver a la vez (hasta 6 además de esta):</div><div class="chips" id="vsc"></div>`;
   h += `<div class="card" style="margin-top:10px;padding:8px"><canvas id="mapa" style="height:340px"></canvas><div class="leg" id="leg" style="padding:0 6px"></div></div>`;
   h += `<div class="card" id="pt" style="margin-top:10px"></div>`;
@@ -744,7 +811,7 @@ function vCurva() {
   const j = Math.max(0, Math.min(DIA.ntr - 1, st.j)), k0 = DIA.kb[j], k1 = DIA.kb[j + 1];
   let R = DIA.btrV[j]; if (R === V) R = DIA.laps.filter((q) => q !== V).sort((a, b) => a.tr[j] - b.tr[j])[0] || null;   // si aqui eres el mejor, contra la siguiente mejor
   const x = enTramo(V, j), a = serie(V), m = V.len / NS;
-  const y = R ? enTramo(R, j) : null, b = R ? serie(R) : null, mR = R ? R.len / NS : 0, d = R ? V.tr[j] - R.tr[j] : 0, nomR = R ? `V${R.n}` + (DIA.tandas.length > 1 ? ` (T${R.tk + 1})` : '') : '';
+  const y = R ? enTramo(R, j) : null, b = R ? serie(R) : null, mR = R ? R.len / NS : 0, d = R ? V.tr[j] - R.tr[j] : 0, nomR = R ? `V${R.n}` + (DIA.tandas.length > 1 ? ` (T${nT(R.tk)})` : '') : '';
   const f1 = (v) => v.toFixed(2).replace('.', ','), dF = (x.km - x.kf) * m, dFR = y ? (y.km - y.kf) * mR : 0;
   let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#vuelta/${st.t}/${V.n}">‹ Vuelta ${V.n}</a><div class="sp" style="text-align:center;font-weight:800;font-size:17px">Curva ${j + 1} <span class="mu" style="font-weight:500">de ${DIA.ntr}</span></div>
     <a class="btn" ${j > 0 ? `href="#curva/${st.t}/${V.n}/${j - 1}"` : 'style="opacity:.3"'} aria-label="Curva anterior">‹</a><a class="btn" ${j < DIA.ntr - 1 ? `href="#curva/${st.t}/${V.n}/${j + 1}"` : 'style="opacity:.3"'} aria-label="Curva siguiente">›</a></div>`;
@@ -789,7 +856,7 @@ function vCurva() {
 }
 function vComparar() {
   if (!st.A) st.A = DIA.best; if (!st.B) st.B = segunda(st.A);
-  const A = st.A, B = st.B, opt = (sel) => DIA.laps.map((V, i) => `<option value="${i}" ${V === sel ? 'selected' : ''}>T${V.tk + 1} · V${V.n} · ${fmtV(V.t)}${V === DIA.best ? ' ★' : ''}</option>`).join('');
+  const A = st.A, B = st.B, opt = (sel) => DIA.laps.map((V, i) => `<option value="${i}" ${V === sel ? 'selected' : ''}>T${nT(V.tk)} · V${V.n} · ${fmtV(V.t)}${V === DIA.best ? ' ★' : ''}</option>`).join('');
   let h = `<h1>Comparar vueltas</h1><div class="grid g2" style="margin-top:8px">
     <label><span style="font-size:12px;font-weight:700;color:${COL.ac}">● Vuelta A</span><select id="sA">${opt(A)}</select></label>
     <label><span style="font-size:12px;font-weight:700;color:${COL.bl}">● Vuelta B</span><select id="sB">${opt(B)}</select></label></div>`;
@@ -826,7 +893,7 @@ const enK = (A, k) => { const a = Math.max(0, Math.min(NS - 1, Math.floor(k))), 
 function vRepe() {
   const S = DIA.tandas[st.t], V = vueltaSel(), o = serie(V);
   const R = V === DIA.best ? segunda(V) : DIA.best, ro = R && R !== V ? serie(R) : null;
-  const nomR = R && R !== V ? `V${R.n}` + (DIA.tandas.length > 1 ? ` (T${R.tk + 1})` : '') : '';
+  const nomR = R && R !== V ? `V${R.n}` + (DIA.tandas.length > 1 ? ` (T${nT(R.tk)})` : '') : '';
   const RP = st.rp = {t:0, k:0, kr:NaN, ref: ro ? R : null, nomRef: ro ? nomR : '', seguir: st.rpSeguir !== false, z:3.2, vel: st.rpVel || 1, play:false};
   let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#vuelta/${st.t}/${V.n}">‹ Vuelta ${V.n}</a><div class="sp" style="text-align:center;font-weight:800;font-size:17px">Repetición</div><span class="mu n" style="font-weight:600">${fmtV(V.t)}</span></div>`;
   h += `<div class="card" style="margin-top:10px;padding:8px;position:relative"><canvas id="rmapa" style="height:400px"></canvas>
