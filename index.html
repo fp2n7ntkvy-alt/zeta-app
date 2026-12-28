@@ -127,8 +127,13 @@ const st = {vista:'dia', t:0, v:-1, j:0, mapa:'lin', canal:3, cur:0.5, A:null, B
 // ---------------------------------------------------------------- utilidades
 const $ = (s) => document.querySelector(s);
 const fmtV = (s) => { if (!isFinite(s)) return '—'; const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2); };
+// Sectores de una vuelta. 0 = la pantalla no tenía señal al pasar el corte: sin dato. Las tandas de antes del 25-12-2026 traen
+// sectores cortos (no suman la vuelta): se reparten en proporción y se avisa de que son aproximados.
+const secLee = (V, S) => { V.s = V.s.map((x) => x > 0 ? x : NaN); if (S.secGps) return V;
+  if (!V.s.every(isFinite)) { V.s = [NaN, NaN, NaN]; V.ap = true; } const q = V.s[0] + V.s[1] + V.s[2]; if (isFinite(q) && Math.abs(q - V.t) > 0.05) { V.s = V.s.map((x) => x * V.t / q); V.ap = true; } return V; };
+const mejorDe = (L) => { L = L.filter(isFinite); return L.length ? Math.min(...L) : NaN; };
 const fmtS = (s) => isFinite(s) ? s.toFixed(2) : '—';
-const fmtD = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(2).replace('.', ',');
+const fmtD = (d) => !isFinite(d) ? '—' : (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(2).replace('.', ',');
 const fmtC = (i, v) => isFinite(v) ? v.toFixed(CHD[i]) : '—';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function hora(ini) { const m = /(\d\d):(\d\d)/.exec(ini || ''); return m ? m[1] + ':' + m[2] : ''; }
@@ -165,9 +170,10 @@ function leerLog(txt, nombre) {
       else if (k === 'inicio') S.inicio = p[1] || '';
       else if (k === 'meta') S.meta = {lat:+p[1], lon:+p[2]};
       else if (k === 'simulado') S.sim = p.slice(1).join(',').trim() || 'datos de prueba';   // la pantalla avisa de lo que NO es real
+      else if (k === 'sectores') S.secGps = true;
       else if (k === 'geo') S.geo = {k:+p[1], x0:+p[2], y1:+p[3], s:+p[4], cx:+p[5], cy:+p[6], md:+p[7]};   // circuito de la pantalla: para su foto de satélite
       else if (k === 'alarma') S.alarma[+p[1]] = {lo: p[2] === '' ? NaN : +p[2], hi: p[3] === '' ? NaN : +p[3]};
-      else if (k === 'V') S.laps.push({n:+p[1], tFin:+p[2], t:+p[3], s:[+p[4], +p[5], +p[6]]});
+      else if (k === 'V') S.laps.push(secLee({n:+p[1], tFin:+p[2], t:+p[3], s:[+p[4], +p[5], +p[6]]}, S));
       continue;
     }
     if (!cols) { cols = l.split(','); continue; }
@@ -181,6 +187,10 @@ function leerLog(txt, nombre) {
   S.ch = CHN.map((nm) => col(nm));
   S.dist = new Float64Array(n);   // metros recorridos (integrando la velocidad)
   for (let i = 1; i < n; i++) { const a = S.kmh[i - 1], b = S.kmh[i], dt = S.t[i] - S.t[i - 1]; S.dist[i] = S.dist[i - 1] + (isFinite(a) && isFinite(b) && dt > 0 && dt < 2 ? (a + b) / 2 / 3.6 * dt : 0); }
+  // huecos: más de 2,5 s sin posición nueva y luego un salto (sin señal). Parado no cuenta
+  const hue = []; let ha = -1;
+  for (let i = 0; i < n; i++) { if (!isFinite(S.lat[i]) || !isFinite(S.lon[i]) || (ha >= 0 && S.lat[i] === S.lat[ha] && S.lon[i] === S.lon[ha])) continue;
+    if (ha >= 0 && S.t[i] - S.t[ha] > 2.5 && Math.hypot((S.lat[i] - S.lat[ha]) * 110574, (S.lon[i] - S.lon[ha]) * 111320 * Math.cos(S.lat[i] * Math.PI / 180)) > 15) hue.push([S.t[ha], S.t[i]]); ha = i; }
   suavizarGPS(S);
   for (const V of S.laps) {
     const t0 = V.tFin - V.t; let i0 = 0, i1 = n - 1;
@@ -192,10 +202,11 @@ function leerLog(txt, nombre) {
       for (let i = i0; i <= i1; i++) { const v = S.ch[c][i]; if (!isFinite(v)) continue; mn = Math.min(mn, v); mx = Math.max(mx, v); s += v; k++; if (a && ((isFinite(a.hi) && v > a.hi) || (isFinite(a.lo) && v < a.lo))) al++; }
       V.mn.push(k ? mn : NaN); V.mx.push(k ? mx : NaN); V.av.push(k ? s / k : NaN); V.al.push(al); }
     for (let i = i0; i <= i1; i++) if (S.kmh[i] > V.vmax) V.vmax = S.kmh[i];
+    V.hue = hue.some(([a, b]) => a < V.tFin && b > t0);
     V.avisos = V.al.reduce((a, b) => a + (b > 0 ? 1 : 0), 0);
   }
   S.best = S.laps.reduce((b, V) => (!b || V.t < b.t) ? V : b, null);
-  S.bs = [0, 1, 2].map((k) => Math.min(...S.laps.map((V) => V.s[k])));
+  S.bs = [0, 1, 2].map((k) => mejorDe(S.laps.map((V) => V.s[k])));
   S.ideal = S.bs.reduce((a, b) => a + b, 0);
   return S;
 }
@@ -204,7 +215,7 @@ function armarDia(sesiones) {
   D.tandas.forEach((S, k) => { S.k = k; S.laps.forEach((V) => { V.tk = k; }); });
   D.laps = D.tandas.flatMap((S) => S.laps);
   D.best = D.laps.reduce((b, V) => (!b || V.t < b.t) ? V : b, null);
-  D.bs = [0, 1, 2].map((k) => Math.min(...D.laps.map((V) => V.s[k])));
+  D.bs = [0, 1, 2].map((k) => mejorDe(D.laps.map((V) => V.s[k])));
   D.ideal = D.bs.reduce((a, b) => a + b, 0);
   D.circuito = (D.tandas[0] || {}).circuito || 'Circuito';
   D.fecha = ((D.tandas[0] || {}).inicio || '').slice(0, 10).replace(/^(\d{4})-(\d\d)-(\d\d)$/, '$3/$2/$1') || 'Sin fecha (grabado sin hora del GPS)';
@@ -214,17 +225,18 @@ function armarDia(sesiones) {
 }
 // Tramos: la vuelta se parte en un tramo por curva (el corte va a mitad de camino entre dos curvas, sacadas de la
 // mejor vuelta del dia). Vuelta optima = la suma de tus mejores tramos del dia, aunque sean de vueltas distintas.
+const sinHue = (L) => { const q = L.filter((V) => !V.hue); return q.length ? q : L; };   // sin las vueltas con un rato sin GPS: no se sabe cuándo pasó por cada curva
 function tramos(D) {
   const B = D.best; if (!B) return; const c = serie(B).curvas;
   const kb = [0]; for (let j = 1; j < c.length; j++) kb.push(Math.round((c[j - 1].k + c[j].k) / 2)); kb.push(NS);
   D.kb = kb; D.ntr = kb.length - 1;
   for (const V of D.laps) { const o = serie(V); V.tr = []; for (let j = 0; j < D.ntr; j++) V.tr.push(o.t[kb[j + 1]] - o.t[kb[j]]); }
   D.btr = []; D.btrV = [];
-  for (let j = 0; j < D.ntr; j++) { let m = null; for (const V of D.laps) if (!m || V.tr[j] < m.tr[j]) m = V; D.btr.push(m.tr[j]); D.btrV.push(m); }
-  D.optima = D.btr.reduce((a, b) => a + b, 0);
+  for (let j = 0; j < D.ntr; j++) { let m = null; for (const V of sinHue(D.laps)) if (!m || V.tr[j] < m.tr[j]) m = V; D.btr.push(m.tr[j]); D.btrV.push(m); }
+  D.optima = Math.min(B.t, D.btr.reduce((a, b) => a + b, 0));
   const top3 = (L) => { const q = L.map((V) => V.t).sort((a, b) => a - b); return q.length >= 3 ? q[2] - q[0] : NaN; };
   D.cons = top3(D.laps);
-  D.tandas.forEach((S) => { S.cons = top3(S.laps); S.optima = 0; for (let j = 0; j < D.ntr; j++) S.optima += Math.min(...S.laps.map((V) => V.tr[j])); });
+  D.tandas.forEach((S) => { S.cons = top3(S.laps); S.optima = 0; for (let j = 0; j < D.ntr; j++) S.optima += Math.min(...sinHue(S.laps).map((V) => V.tr[j])); S.optima = Math.min(S.optima, S.best.t); });
 }
 // constancia: diferencia entre tu mejor vuelta y la tercera mejor
 function consTxt(v) { return !isFinite(v) ? ['Faltan vueltas', COL.mu] : v <= 0.5 ? ['Muy constante', COL.gr] : v <= 1 ? ['Bien', '#e6e9ee'] : ['Mejorable', '#ffb44d']; }
@@ -277,7 +289,8 @@ function serie(V) {
   o.t[0] = 0; o.t[NS] = V.t;
   // límites de sector (fracción de la vuelta) a partir de los tiempos de sector
   o.sec = [0, 0]; let acc = 0;
-  for (let q = 0; q < 2; q++) { acc += V.s[q]; let k = 0; while (k < NS && o.t[k] < acc) k++; o.sec[q] = k / NS; }
+  const Vr = V.s.every(isFinite) ? V : V.S.laps.find((x) => x.s.every(isFinite)), vs = Vr ? Vr.s.map((x) => x * V.t / Vr.t) : [V.t / 3, V.t / 3, V.t / 3];   // sin un corte: se sitúa como en otra vuelta
+  for (let q = 0; q < 2; q++) { acc += vs[q]; let k = 0; while (k < NS && o.t[k] < acc) k++; o.sec[q] = k / NS; }
   // curvas: mínimos de velocidad; frenada: el máximo de velocidad antes de cada curva
   o.curvas = []; const W = Math.round(NS * 0.025);
   for (let k = W; k <= NS - W; k++) {
@@ -768,6 +781,9 @@ function vTanda() {
   }
   h += filaInc(R.ent, 'Entrada');
   h += `</tbody></table><div class="leg" style="padding:0 12px"><span><i style="background:${COL.pu}"></i>Mejor sector de la tanda</span><span><i style="background:${COL.ye}"></i>+0,5 s o más</span><span><span style="color:#ffb44d">●</span> Vuelta con aviso</span></div></div>`;
+  if (S.laps.some((V) => V.ap)) h += `<div class="mu" style="font-size:12px;margin:8px 2px 0">Esta tanda se grabó antes del arreglo del 25/12/2026: los sectores son aproximados, o «—» si no se guardaron bien. El tiempo de vuelta sí vale.</div>`;
+  if (S.laps.some((V) => V.hue)) h += `<div class="mu" style="font-size:12px;margin:8px 2px 0">${S.laps.filter((V) => V.hue).map((V) => 'V' + V.n).join(', ')}: un rato sin señal de GPS. No se usa para la vuelta óptima.</div>`;
+  if (S.secGps && S.laps.some((V) => !V.s.every(isFinite))) h += `<div class="mu" style="font-size:12px;margin:8px 2px 0">— : sin señal de GPS al pasar por ese punto.</div>`;
   const hs = haySens(S);
   h += `<h2>Sensores por vuelta</h2>` + (hs ? `<div class="mu" style="font-size:12px;margin:-2px 2px 8px">Elige un valor. Un punto naranja en el botón = esa medida dio algún aviso.</div><div class="chips" id="chips"></div><div class="card" id="sens" style="margin-top:8px"></div>` : SIN_SENS(S));
   $('#app').innerHTML = h;
@@ -997,7 +1013,7 @@ function vLicencias() {
   let h = `<div class="row" style="margin-top:10px"><a class="btn" href="#dia">‹ Volver</a></div><h1>Licencias y créditos</h1>`;
   h += c('Fotos HD al acercar y bordes de la pista',
     'España: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0.<br>Portugal: Ortos 2025 © Direção-Geral do Território, CC BY 4.0.<br>Nürburgring: © GeoBasis-DE / LVermGeoRP, dl-de/by-2-0.<br>Spa-Francorchamps: Orthophotos 2024 © Service public de Wallonie (SPW), CC BY 4.0.<br>Navarra: Servicio proporcionado por el Gobierno de Navarra (IDENA) – Ortofoto 2025, CC BY 4.0.');
-  h += c('Foto de satélite sin acercar (y en la pantalla)', 'Imagen © Esri (World Imagery). Solo para pruebas: se cambiará por las fotos oficiales de arriba. Navarra, Cartagena y Vasco Sameiro ya usan las fotos oficiales.');
+  h += c('Foto de satélite sin acercar (y en la pantalla)', 'Las mismas fuentes oficiales de arriba, con la luz y el color retocados por ZETA.<br>España: obra derivada de PNOA CC-BY 4.0 scne.es.<br>Portugal: dados alterados. Nürburgring: Daten bearbeitet.<br>Monza: Ortofoto 2024 © AGEA (geoportale.agea.gov.it), CC BY 4.0, modificada.<br>Licencias: creativecommons.org/licenses/by/4.0 y govdata.de/dl-de/by-2-0.');
   h += c('Dibujo de los circuitos, curvas y sectores', '© colaboradores de OpenStreetMap, datos con licencia ODbL 1.0 (openstreetmap.org/copyright).');
   h += c('Línea de referencia', 'La calcula ZETA con la foto: la línea que menos curva cabe entre los bordes del asfalto. Es una ayuda para comparar, no una trazada óptima oficial.');
   h += c('Tus datos', 'Posiciones del GPS y sensores de tu coche, guardados en la tarjeta de la pantalla. No salen de ella salvo que tú los descargues.');
@@ -1114,11 +1130,10 @@ function mapa(cv, V, op) {
   if (!op.mini) { cv._redraw = () => mapa(cv, V, op); zoomMapa(cv); }
 }
 // Crédito de la foto HD por circuito, para cuando no hay pista_XX.json (p. ej. Nordschleife: fotos sí, bordes todavía no). Igual que fuentes.py
-function credPais(S) { const k = S && S.geo ? S.geo.k : -1; return k === 7 || k === 8 ? '© GeoBasis-DE/LVermGeoRP dl-de/by-2-0' : k === 9 ? 'SPW Orthophotos 2024 CC-BY 4.0' : k === 11 || k === 21 || k === 23 ? 'Ortos 2025 DGT CC BY 4.0' : k === 6 ? 'Ortofoto 2025 Gobierno de Navarra (IDENA) CC BY 4.0' : 'PNOA CC-BY 4.0 scne.es'; }
-const SAT_OFICIAL = [6, 22, 23];   // circuitos cuya foto sin acercar ya es oficial (no Esri)
+function credPais(S) { const k = S && S.geo ? S.geo.k : -1; return k === 7 || k === 8 ? '© GeoBasis-DE/LVermGeoRP dl-de/by-2-0' : k === 9 ? 'SPW Orthophotos 2024 CC-BY 4.0' : k === 11 || k === 21 || k === 23 ? 'Ortos 2025 DGT CC BY 4.0' : k === 6 ? 'Ortofoto 2025 Gobierno de Navarra (IDENA) CC BY 4.0' : k === 10 ? 'Ortofoto 2024 AGEA CC BY 4.0' : 'Obra derivada de PNOA CC-BY 4.0 scne.es'; }
 function credito(g, w, h, conHD, SA, S) {   // cada foto con su atribucion (la de las HD viene en pista_XX.json)
   if (!conHD && !SA) return; g.font = '10px -apple-system,Segoe UI,sans-serif'; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.5)';
-  const P = conHD ? pistaDe(S) : null, t = conHD ? (P && P.credito ? P.credito.replace('(c)', '©') : credPais(S)) : (S && S.geo && SAT_OFICIAL.includes(S.geo.k) ? credPais(S) : 'Imagen © Esri'); g.strokeText(t, w - 8, h - 6); g.fillStyle = 'rgba(240,242,245,.85)'; g.fillText(t, w - 8, h - 6);
+  const P = conHD ? pistaDe(S) : null, t = conHD ? (P && P.credito ? P.credito.replace('(c)', '©') : credPais(S)) : credPais(S); g.strokeText(t, w - 8, h - 6); g.fillStyle = 'rgba(240,242,245,.85)'; g.fillText(t, w - 8, h - 6);
 }
 function pastilla(g, x, y, px, py, txt, fondo, letra) {   // etiqueta redonda unida con una raya al punto (px,py)
   g.font = '700 12px -apple-system,Segoe UI,sans-serif'; const tw = g.measureText(txt).width, ww = tw + 16, hh = 22;
